@@ -389,32 +389,11 @@ function whatsappCancel(id){
   if(mainOtp) mainOtp.style.display='none';
   db.collection('orders').doc(id).update({cancelRequest:true,cancelReason:reason,cancelRequestedAt:Date.now(),status:'Cancel Requested',presentTag:true,presentUpdate:true});
 }
-function verifyOTP(id){
-  let otp=document.getElementById('order_otp_'+id).value.trim();
-  if(otp.length!=6) return alert('6 digit OTP likho');
-  let order=allOrders.find(o=>o.id===id)||{}; let login=order.loginMobile||order.customerMobile||order.mobile||currentCustomerMobile||'';
-  let nowStr=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
-  db.collection('orders').doc(id).update({otp:otp,customerOTP:otp,otpSavedByCustomer:true,otpSaveTime:nowStr,dateTimeHamesha:nowStr,verifiedAt:Date.now(),status:'OTP Saved - Present - Santrajet Mall Live',presentTag:true,presentUpdate:true,lastWAMessage:'✅ WhatsApp Order OTP Saved - Date: '+nowStr}).then(()=>{
-    db.collection('order_otps').doc(id).set({orderId:id,otp:otp,customerOTP:otp,loginMobile:login,customerMobile:login,otpSavedByCustomer:true,timestamp:firebase.firestore.FieldValue.serverTimestamp(),presentTag:true,dateTimeHamesha:nowStr},{merge:true}).then(()=>{
-      let mainBox=document.getElementById('mainOtpBox_'+id);
-      if(mainBox) mainBox.style.display='none';
-      alert('✅ WhatsApp Order OTP Saved - Old box hat gaya - Box me show ho gaya - Santrajet Mall me update');
-    });
-  });
-}
-function saveCancelOTP(id){
-  let otp=document.getElementById('cancel_otp_'+id).value.trim();
-  if(otp.length!=6) return alert('6 digit Cancel OTP likho');
-  let order=allOrders.find(o=>o.id===id)||{}; let login=order.loginMobile||order.customerMobile||order.mobile||currentCustomerMobile||'';
-  let nowStr=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
-  db.collection('orders').doc(id).update({cancelOTP:otp,cancelOTPSavedByCustomer:true,cancelOTPSavedAt:Date.now(),cancelOTPSaveTime:nowStr,dateTimeHamesha:nowStr,status:'Cancel Requested - OTP Saved - Santrajet Mall Live',presentTag:true,presentUpdate:true}).then(()=>{
-    db.collection('order_otps').doc(id).set({orderId:id,cancelOTP:otp,loginMobile:login,cancelOTPSavedByCustomer:true,timestamp:firebase.firestore.FieldValue.serverTimestamp(),presentTag:true,dateTimeHamesha:nowStr},{merge:true}).then(()=>{
-      let cancelBox=document.getElementById('cancelOtpBox_'+id);
-      if(cancelBox) cancelBox.style.display='none';
-      alert('✅ WhatsApp Cancel OTP Saved - Old box hat gaya - Box me show ho gaya - Santrajet Mall list me update');
-    });
-  });
-}
+
+
+
+
+  
 // ✅ FIX: Invoice PDF - Santrajet Mall word only - Admin word nahi - Half cut fix - splitTextToSize se wrap - Chhota Tab
 // ✅ FINAL INVOICE FUNCTION - Aapka Format - SANTRAJET MALL Clean Table - Har Order Ke According - OTP Hide - No Admin Word - Half Cut Fix - Mumbai Warehouse
 function downloadInvoice(id){
@@ -526,6 +505,82 @@ function sendHelpWA(type, orderId){
 }
 </script>
 
+
+
+<script>
+// ✅ SANTRAJET LOADING FIX - V1 - Sirf Santrajet
+(function(){
+  if(window._santraLoadingFixed) return; window._santraLoadingFixed = true;
+
+  function showMsg(txt){
+    var el = document.getElementById('ordersList');
+    if(el) el.innerHTML = '<div style="text-align:center;padding:20px;font-weight:bold;color:#e40046">'+txt+'</div>';
+  }
+
+  // Purane wale Live sunne wale ko band karo - wahi atak raha tha
+  if(window.unsubscribeOrders){
+    try{ window.unsubscribeOrders(); }catch(e){}
+    window.unsubscribeOrders = null;
+  }
+
+  // Naya Loading - sirf ek baar lao, orderBy nahi lagayenge
+  window.loadOrdersLive = function(){
+    var mobile = window.currentCustomerMobile || localStorage.getItem('santra_mobile') || '';
+    var lastId = localStorage.getItem('lastOrderId') || new URLSearchParams(location.search).get('orderId') || '';
+
+    if(!mobile){
+      if(lastId){ 
+        if(typeof loadOrderById === 'function'){ loadOrderById(lastId); return; }
+      }
+      showMsg('📦 No Orders - Login karo');
+      return;
+    }
+
+    // 5 second me bhi na aaye to Loading hatake No Orders likh do - atka nahi rahega
+    var done = false;
+    setTimeout(function(){
+      if(!done){
+        done = true;
+        // Agar abhi tak koi order nahi aaya to khaali mat chhodo
+        if(!window.allOrders || !window.allOrders.length){
+          showMsg('📦 Aapka koi Order nahi hai - Reload karo');
+        }
+      }
+    }, 5000);
+
+    // Pehle wali query - bina orderBy ke, Index ki zaroorat nahi
+    db.collection('orders').where('customerMobile','==',mobile).get().then(function(s){
+      if(done && window.allOrders && window.allOrders.length) return;
+      done = true;
+      if(!s.empty){
+        if(typeof processOrders === 'function') processOrders(s);
+        return;
+      }
+      // Dusri wali query - mobile wali
+      return db.collection('orders').where('mobile','==',mobile).get().then(function(s2){
+        if(!s2.empty){
+          if(typeof processOrders === 'function') processOrders(s2);
+          return;
+        }
+        if(lastId && typeof loadOrderById === 'function'){ loadOrderById(lastId); return; }
+        showMsg('📦 Aapka koi Order nahi hai');
+      });
+    }).catch(function(){
+      done = true;
+      // Fail ho to bhi Loading pe mat atkao, dobara try karo
+      showMsg('⏳ Dobara load ho raha hai... Reload karo');
+      setTimeout(function(){ window.loadOrdersLive(); }, 2000);
+    });
+  };
+
+  // Page khulte hi isi naye loader se chalao
+  setTimeout(function(){
+    if(typeof loadOrdersLive === 'function') loadOrdersLive();
+  }, 500);
+})();
+</script>
+
+  
 </body>
 </html>
   
