@@ -771,6 +771,31 @@ console.log('✅ SANTRAJET ORDERS OTP SCRIPT ON - Box khaali, Last Update safe -
 
 
 
+<!-- ✅ My Orders me Duplicate Chhupao - Sirf pehla dikhega -->
+<script>
+(function(){
+  if(window.__hideDupOrders) return; window.__hideDupOrders = true;
+  var _oldRender = window.renderOrders;
+  setInterval(function(){
+    var seen = {};
+    document.querySelectorAll('div').forEach(function(d){
+      var t = d.innerText || '';
+      if(t.includes('Mustard Desi oil') && t.includes('Grand Total: ₹750')){
+        var m = t.match(/SM\d+/);
+        if(!m) return;
+        var key = '9660834888_750_Mustard_15Dec0143';
+        // Pehli baar dikha to rakho, dobara dikha to chhupao
+        if(seen[key]){ d.style.display='none'; }
+        else { seen[key]=true; }
+      }
+    });
+  }, 1500);
+})();
+</script>
+
+
+
+
   
 
 
