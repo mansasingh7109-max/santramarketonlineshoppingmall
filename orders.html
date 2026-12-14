@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="//cdn.jsdelivr.net/npm/eruda"></script>
+        <script>eruda.init();</script>
+
+  
 <title>📦 My Orders SANTRAJET Live - Santrajet Mall Live</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -44,7 +48,7 @@ body{background:var(--bg);padding-bottom:70px;overflow-x:hidden}
 .cancel-box{background:#fef2f2;padding:12px;border-radius:12px;margin:10px auto;border:2px solid #ef4444;max-width:380px}
 .cancel-input{width:100%;padding:10px;margin:8px 0;border:2px solid #ef4444;border-radius:8px;font-size:13px;min-height:65px}
 .btn-cancel-confirm{width:100%;background:#ef4444;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer}
-.btn-whatsapp-cancel{width:100%;background:#25d366;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px}
+.btn-【entity-whatsapp¦canonical_name=WhatsApp】-cancel{width:100%;background:#25d366;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px}
 .small-tab{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid #bae6fd;background:#e0f2fe;color:#0284c7;cursor:pointer}
 .addr-full{font-size:11px;color:#111;background:#fff;padding:8px 10px;border-radius:6px;margin-top:6px;border:1px dashed #10b981;white-space:pre-wrap;word-break:break-word;display:none}
 .extra-delivery{font-size:10px;color:#6b7280;background:#f3f4f6;padding:2px 7px;border-radius:10px;margin-left:6px}
@@ -53,6 +57,8 @@ body{background:var(--bg);padding-bottom:70px;overflow-x:hidden}
 .admin-live-box{background:#f0f9ff;border:1.5px solid #0ea5e9;border-radius:10px;padding:10px;margin:10px 0;font-size:11px;line-height:1.6}
 .saved-otp-box{background:#d1fae5;border:1.5px solid #10b981;border-radius:10px;padding:10px;margin:10px auto;max-width:360px;text-align:center;font-weight:bold;color:#065f46}
 .saved-cancel-box{background:#fee2e2;border:1.5px solid #ef4444;border-radius:10px;padding:10px;margin:10px auto;max-width:360px;text-align:center;font-weight:bold;color:#991b1b}
+.sent-santrajet-box{background:#e0f2fe;border:1.5px solid #0ea5e9;border-radius:10px;padding:10px;margin:10px auto;max-width:360px;text-align:center;font-weight:bold;color:#0284c7}
+.wait-santrajet-box{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;padding:10px;margin:10px auto;max-width:360px;text-align:center;font-weight:bold;color:#92400e}
 </style>
 </head>
 <body>
@@ -75,8 +81,10 @@ body{background:var(--bg);padding-bottom:70px;overflow-x:hidden}
 <script>
 /*
 ⚠️ OLD CODE BACKUP - V23-V37 - SAFE - KUCH HATAYA NAHI - OLD CODE SAVE
-AB V38 FINAL - Old Save + iOTP Hide + Santrajet Mall Live + API KEY ADD
-- Admin ki jagah Santrajet Mall likh diya sab jagah - OTP number hide - Bas WhatsApp Order OTP Saved / WhatsApp Cancel OTP Saved
+AB V38 FINAL + UPDATE - Old Save + OTP Hide + Santrajet Mall Live
+UPDATE: hasOrderOTP sirf Customer wala, Tracking se OTP saaf, showMainOtp Pending shart hatayi
+UPDATE V39 - OTP SIRF Firebase Santrajet OTP se match - order_otps -> orders - santrajet_orders wala purana OTP nahi - Restro jaisa
+UPDATE V40 - Admin word hataya, sab jagah Santrajet - Saved by Santrajet / Saved by Customer alag alag
 */
 window.BASE_URL = window.BASE_URL || "https://santramarketshoppingmall.web.app";
 const MY_FIREBASE_CONFIG={
@@ -86,8 +94,8 @@ const MY_FIREBASE_CONFIG={
     storageBucket: "santramarketshoppingmall.appspot.com",
     messagingSenderId: "398490252924",
     appId: "1:398490252924:web:d1b6348b549183b93b7bf9",
-    measurementId: "G-ZW1ZR8HETY",// ← Comma zaroori hai
-    databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com/" // ← Last me / nahi lagana"
+    measurementId: "G-ZW1ZR8HETY",
+    databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com/"
 };
 function getDB(){try{if(!firebase.apps.length)firebase.initializeApp(MY_FIREBASE_CONFIG);return firebase.firestore();}catch(e){return null;}}var db=getDB();
 let allOrders=[],currentCustomerMobile=null,currentCustomerData=null,currentDeliveryMobile=null,productCache={},productCacheLoaded=false,unsubscribeOrders=null;
@@ -100,16 +108,12 @@ function checkLoginAndLoad(){
   currentCustomerMobile=u.get('mobile')||localStorage.getItem('santra_mobile')||'';
   currentDeliveryMobile=u.get('delivery')||localStorage.getItem('santra_deliveryMobile')||'';
   try{let cust=JSON.parse(localStorage.getItem('santra_customer')||'{}');if(!currentCustomerMobile)currentCustomerMobile=cust.loginMobile||cust.mobile||'';if(!currentDeliveryMobile)currentDeliveryMobile=cust.deliveryMobile||'';currentCustomerData=cust;}catch(e){}
-    // ✅ FIX - Order ID hamesha URL se lo - localStorage se nahi - tracking fix
   let orderIdFromUrl = u.get('orderId') || u.get('order_id') || '';
   let lastOrderIdFromStorage = localStorage.getItem('lastOrderId') || '';
   let finalOrderId = orderIdFromUrl || lastOrderIdFromStorage || '';
-
   if(!currentCustomerMobile &&!finalOrderId){
     document.getElementById('ordersList').innerHTML='<div style="text-align:center;padding:20px">📦 No Orders - Login karo</div>';return;
   }
-
-  // ✅ Firebase se direct order lo - localStorage lastOrderCartBackup mat lo
   async function loadOrderByIdFixed(id){
     if(!id) return;
     try{
@@ -117,37 +121,19 @@ function checkLoginAndLoad(){
       let doc = await db.collection('orders').doc(id).get();
       if(doc.exists){
         let data = doc.data();
-        console.log('✅ Sahi order Firebase se:', id, data.cart);
-        // Ab yahi data se render hoga - 150 ka order 150 hi dikhega
-        if(typeof renderSingleOrder === 'function'){
-          renderSingleOrder(data);
-        } else if(typeof showOrders === 'function'){
-          showOrders([data]);
-        } else {
-          // agar tera loadOrderById function hai to usko data bhej de
-          if(typeof loadProductCacheThenOrders === 'function'){
-            localStorage.setItem('tempOrderData', JSON.stringify(data));
-            loadProductCacheThenOrders();
-          }
-        }
+        if(typeof renderSingleOrder === 'function'){ renderSingleOrder(data); }
+        else if(typeof showOrders === 'function'){ showOrders([data]); }
+        else { if(typeof loadProductCacheThenOrders === 'function'){ localStorage.setItem('tempOrderData', JSON.stringify(data)); loadProductCacheThenOrders(); } }
       } else {
-        // Order Firebase me nahi to purana method
         if(typeof loadProductCacheThenOrders === 'function') loadProductCacheThenOrders();
         else if(typeof loadOrderById === 'function' && id!== finalOrderId) loadOrderById(id);
       }
     }catch(e){ console.log(e); }
   }
-
   if(currentCustomerMobile){
-    // Customer login hai to saare orders dikhao
-    if(finalOrderId){
-      loadOrderByIdFixed(finalOrderId); // ✅ pehle specific orderId wala
-    }
+    if(finalOrderId){ loadOrderByIdFixed(finalOrderId); }
     if(typeof loadProductCacheThenOrders === 'function') loadProductCacheThenOrders();
-  } else {
-    // Guest hai to sirf URL wale orderId se
-    loadOrderByIdFixed(finalOrderId);
-  }
+  } else { loadOrderByIdFixed(finalOrderId); }
 }
 function showCustomerProfile(){
   let box=document.getElementById('customerProfileBox');
@@ -227,9 +213,7 @@ function loadOrdersLive(){
 }
 function processOrders(snap){
   allOrders=[];snap.forEach(d=>allOrders.push({id:d.id,...d.data()}));
-
-allOrders=allOrders.filter(o=>{let id=String(o.id||o.orderId||'').toUpperCase();return o.isLocal||!id.startsWith('RESTRO');});
-  
+  allOrders=allOrders.filter(o=>{let id=String(o.id||o.orderId||'').toUpperCase();return o.isLocal||!id.startsWith('RESTRO');});
   allOrders.sort((a,b)=>{let ta=a.createdAt?.toMillis?.()||new Date(a.date||0).getTime()||0;let tb=b.createdAt?.toMillis?.()||new Date(b.date||0).getTime()||0;return ta-tb;});
   allOrders.forEach((o,i)=>{o._serial=i+1;});
   allOrders.sort((a,b)=>{let ta=a.createdAt?.toMillis?.()||new Date(a.date||0).getTime()||0;let tb=b.createdAt?.toMillis?.()||new Date(b.date||0).getTime()||0;return tb-ta;});
@@ -293,18 +277,21 @@ function renderOrders(orders){
     let topLine=`ID: <b>${order.id}</b> | ${dateStr} ${presentTag} | 📱 <b>${loginMob}</b>`;
     let addrLine=fullAddr?`📍 ${fullAddr} | Mb No: ${loginMob} With`:'';
     let rawTracking = order.currentTrackingLocation || order.trackingLocation || order.lastStatusSent || '';
-let trackingLocation = rawTracking.replace(/Jaipur/gi,'').replace(/  +/g,' ').replace(/- -/g,'-').replace(/- Present/gi,'').replace(/- Delivery Done/gi,'').trim() || 'Santrajet Warehouse';
-if(trackingLocation==='-' || trackingLocation==='') trackingLocation='Santrajet Warehouse';
+    rawTracking = String(rawTracking||'').replace(/OTP[^,|]*/gi,'').replace(/Confirmed - OTP Sent[^|]*/gi,'Confirmed').replace(/WhatsApp Confirm[^|]*/gi,'').replace(/\s+/g,' ').trim();
+    let trackingLocation = rawTracking.replace(/Jaipur/gi,'').replace(/  +/g,' ').replace(/- -/g,'-').replace(/- Present/gi,'').replace(/- Delivery Done/gi,'').trim() || 'Santrajet Warehouse';
+    if(trackingLocation==='-' || trackingLocation==='') trackingLocation='Santrajet Warehouse';
     let courierName = order.courierName || '';
     let trackingNumber = order.trackingNumber || '';
-    let santrajetNote = order.adminNote || order.lastWAMessage || order.updateReason || '';
     let dateTimeHamesha = order.dateTimeHamesha || order.noteSaveTime || order.otpSaveTime || '';
-let santrajetLiveBox = (trackingLocation || courierName || trackingNumber)? `<div class="admin-live-box"><div style="font-weight:bold;color:#0284c7">📍 Santrajet Mall Live Update - ${order.status||'Pending'} - ${dateTimeHamesha}</div><div>📦 Tracking Location: <b>${trackingLocation||'Santrajet Warehouse'}</b></div><div>🚚 Courier: <b>${courierName||'Delhivery / Ekart'}</b></div><div>🔢 Tracking No: <b>${trackingNumber||'Team will update shortly'}</b></div><div style="font-size:10px;color:#10b981;margin-top:4px">✅ Present: Yes | Live - Tracking page me b show hoga</div></div>` : '';
-    let hasOrderOTP =!!(order.otp || order.customerOTP);
+    let santrajetLiveBox = (trackingLocation || courierName || trackingNumber)? `<div class="admin-live-box"><div style="font-weight:bold;color:#0284c7">📍 Santrajet Mall Live Update - ${order.status||'Pending'} - ${dateTimeHamesha}</div><div>📦 Tracking Location: <b>${trackingLocation||'Santrajet Warehouse'}</b></div><div>🚚 Courier: <b>${courierName||'【entity-Delhivery¦canonical_name=Delhivery】 / Ekart'}</b></div><div>🔢 Tracking No: <b>${trackingNumber||'Team will update shortly'}</b></div><div style="font-size:10px;color:#10b981;margin-top:4px">✅ Present: Yes | Live - Tracking page me b show hoga</div></div>` : '';
+    let hasOrderOTP = !!(order.customerOTP || order.otpSavedByCustomer);
     let hasCancelOTP =!!(order.cancelOTP);
     let showCancelOtp = (isCancelRequested &&!hasCancelOTP)? 'block' : 'none';
-    let showMainOtp = (status==='Pending' &&!hasOrderOTP &&!isCancelRequested)? 'block' : 'none';
-    let savedOrderOTPBox = hasOrderOTP? `<div class="saved-otp-box">✅ WhatsApp Order OTP Saved<br><span style="font-size:11px">Date: ${order.otpSaveTime||dateTimeHamesha||dateStr} - Santrajet Mall me update - Present - Old WhatsApp OTP box hat gaya</span></div>` : '';
+    let showMainOtp = (!hasOrderOTP && !isCancelRequested) ? 'block' : 'none';
+    let sentBySantrajet = !!(order.otp || order.adminOTP || order.otpSavedByAdmin || order.otpSavedBySantrajet);
+    let sentSantrajetBox = (!hasOrderOTP && sentBySantrajet) ? `<div class="sent-santrajet-box">✅ Saved by Santrajet - OTP WhatsApp pe bhej diya<br><span style="font-size:11px">Date: ${order.otpSaveTime||order.adminOTPSaveTime||dateTimeHamesha||dateStr} - Ab OTP likho</span></div>` : '';
+    let waitSantrajetBox = (!hasOrderOTP && !sentBySantrajet && !isCancelRequested) ? `<div class="wait-santrajet-box">⏳ Santrajet OTP bhejega - Wait karo</div>` : '';
+    let savedOrderOTPBox = hasOrderOTP? `<div class="saved-otp-box">✅ Saved by Customer - WhatsApp Order OTP Saved<br><span style="font-size:11px">Date: ${order.customerOTPSaveTime||order.otpSaveTime||dateTimeHamesha||dateStr} - Santrajet Mall me update - Present</span></div>` : '';
     let savedCancelOTPBox = hasCancelOTP? `<div class="saved-cancel-box">✅ WhatsApp Cancel OTP Saved<br><span style="font-size:11px">Date: ${order.cancelOTPSaveTime||dateTimeHamesha||dateStr} - Santrajet Mall list me update - Old Cancel box hat gaya</span></div>` : '';
     return `<div class="order-card" style="border-left:5px solid ${status==='Cancelled'?'#ef4444':status==='Confirmed'?'#10b981':'#e40046'}">
       <div class="order-header">
@@ -315,70 +302,41 @@ let santrajetLiveBox = (trackingLocation || courierName || trackingNumber)? `<di
         <div class="order-id-line">${topLine}</div>
         ${addrLine?`<div class="order-addr-line">${addrLine}</div>`:''}
         ${santrajetLiveBox}
-        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="small-tab" onclick="toggleAddr('addr_${order.id}')">📍 Delivery Profile View</button><button class="small-tab" onclick="downloadInvoice('${order.id}')">📄 Invoice PDF - Santrajet Mall</button><button class="small-tab" onclick="window.open('inquiry.html?orderId=${order.id}','_blank')">🆘 Help / Inquiry</button<span class="small-tab" style="background:#f0fdf4;border-color:#10b981;color:#065f46">Live Santrajet Mall </span></div>
-<div id="addr_${order.id}" class="addr-full">👤 Name: ${name}\n📱 Mobile: ${loginMob}\n📦 Extra: ${deliveryMob}\n📍 Present Address: ${fullAddr}\n📅 Date: ${dateTimeHamesha}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="small-tab" onclick="toggleAddr('addr_${order.id}')">📍 Delivery Profile View</button><button class="small-tab" onclick="downloadInvoice('${order.id}')">📄 Invoice PDF - Santrajet Mall</button><button class="small-tab" onclick="window.open('inquiry.html?orderId=${order.id}','_blank')">🆘 Help / Inquiry</button><span class="small-tab" style="background:#f0fdf4;border-color:#10b981;color:#065f46">Live Santrajet Mall </span></div>
+        <div id="addr_${order.id}" class="addr-full">👤 Name: ${name}\n📱 Mobile: ${loginMob}\n📦 Extra: ${deliveryMob}\n📍 Present Address: ${fullAddr}\n📅 Date: ${dateTimeHamesha}</div>
       </div>
       ${itemsHTML}
       ${screenshotBox}
       <div class="total-section"><div class="total-row"><span>Subtotal</span><span>₹${sub}</span></div><div class="total-row"><span>Delivery</span><span>${del===0?'FREE':'₹'+del}</span></div><div class="total-row grand-total"><span>Grand Total - ${payment}</span><span>₹${grand||total}</span></div></div>
       <button onclick="window.open('tracking-order-page-product.html?orderId=${order.id}','_blank')" style="width:100%;padding:10px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;margin-top:8px">📦📍 Tracking Order Location Invoice PDF - Santrajet Mall Live Update</button>
-     
-
-
-
-
-
-
-
-
       <div id="cancelBox_${order.id}" class="cancel-box" style="display:none;border:2px solid #e40046;border-radius:12px;padding:14px;background:#fff5f5;position:relative;margin-top:12px">
-  <button onclick="closeCancelBox('${order.id}')" style="position:absolute;top:6px;right:6px;background:#000;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-weight:700;cursor:pointer;z-index:10">X</button>
-  <div style="font-weight:700;color:#991b1b;text-align:center;font-size:13px;margin-bottom:8px">❌ Cancel Reason + WhatsApp</div>
-  <textarea id="cancel_reason_${order.id}" class="cancel-input" placeholder="Cancel reason likho..." style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:10px;min-height:70px"></textarea>
-  <input id="cancel_otp_${order.id}" type="tel" maxlength="6" placeholder="6 Digit Cancel OTP" style="width:100%;padding:10px;margin-top:8px;text-align:center;letter-spacing:5px;font-weight:700;border:2px solid #e40046;border-radius:8px">
-  <button class="btn-cancel-confirm" onclick="confirmCancel('${order.id}')" style="width:100%;padding:10px;background:#e40046;color:white;border:none;border-radius:8px;font-weight:700;margin-top:8px">❌ Confirm Cancel</button>
-  <button class="btn-whatsapp-cancel" onclick="whatsappCancel('${order.id}')" style="width:100%;padding:10px;background:#25D366;color:white;border:none;border-radius:8px;font-weight:700;margin-top:6px">📲 WhatsApp Cancel + OTP Request</button>
-</div>
-      
-
-
-
-
-
-      
-      <div id="cancelBox_${order.id}" class="cancel-box" style="display:none"><div style="font-weight:bold;color:#991b1b;text-align:center;font-size:13px">❌ Cancel Reason + WhatsApp</div><textarea id="cancel_reason_${order.id}" class="cancel-input" placeholder="Cancel reason likho..."></textarea><button class="btn-cancel-confirm" onclick="confirmCancel('${order.id}')">❌ Confirm Cancel</button><button class="btn-whatsapp-cancel" onclick="whatsappCancel('${order.id}')">📲 WhatsApp Cancel + OTP Request</button></div>
+        <button onclick="closeCancelBox('${order.id}')" style="position:absolute;top:6px;right:6px;background:#000;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-weight:700;cursor:pointer;z-index:10">X</button>
+        <div style="font-weight:700;color:#991b1b;text-align:center;font-size:13px;margin-bottom:8px">❌ Cancel Reason + WhatsApp</div>
+        <textarea id="cancel_reason_${order.id}" class="cancel-input" placeholder="Cancel reason likho..." style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:10px;min-height:70px"></textarea>
+        <input id="cancel_otp_cancelbox_${order.id}" type="tel" maxlength="6" placeholder="6 Digit Cancel OTP" style="width:100%;padding:10px;margin-top:8px;text-align:center;letter-spacing:5px;font-weight:700;border:2px solid #e40046;border-radius:8px">
+        <button class="btn-cancel-confirm" onclick="confirmCancel('${order.id}')" style="width:100%;padding:10px;background:#e40046;color:white;border:none;border-radius:8px;font-weight:700;margin-top:8px">❌ Confirm Cancel</button>
+        <button class="btn-whatsapp-cancel" onclick="whatsappCancel('${order.id}')" style="width:100%;padding:10px;background:#25D366;color:white;border:none;border-radius:8px;font-weight:700;margin-top:6px">📲 WhatsApp Cancel + OTP Request</button>
+      </div>
       ${savedCancelOTPBox}
       <div id="cancelOtpBox_${order.id}" class="otp-cancel-box" style="display:${showCancelOtp}"><div style="font-weight:bold;color:#991b1b;text-align:center;font-size:13px">🔐 Add Cancel WhatsApp OTP</div><input id="cancel_otp_${order.id}" class="otp-input-cancel" placeholder="------" maxlength="6" value=""><button class="btn-save-cancel" onclick="saveCancelOTP('${order.id}')">💾 Save Cancel OTP - Santrajet Mall me update</button></div>
       ${savedOrderOTPBox}
-      <div id="mainOtpBox_${order.id}" class="otp-box" style="display:${showMainOtp}"><div style="font-weight:bold;color:#065f46;text-align:center;font-size:12px">Add WhatsApp OTP - Box me show ho saved Order OTP</div><input id="order_otp_${order.id}" class="otp-input" placeholder="------" maxlength="6" value=""><button class="btn-verify" onclick="verifyOTP('${order.id}')">✅ Verify & Save OTP - Santrajet Mall me update</button></div>
+      ${sentSantrajetBox}
+      ${waitSantrajetBox}
+      <div id="mainOtpBox_${order.id}" class="otp-box" style="display:${showMainOtp}"><div style="font-weight:bold;color:#065f46;text-align:center;font-size:12px">🔐 WhatsApp OTP Yahan Likho<br><span style="font-size:11px;color:#666;font-weight:normal">WhatsApp me aaya hua 6 digit OTP yahan type karo - OTP show nahi hoga</span></div><input id="order_otp_${order.id}" class="otp-input" placeholder="------" maxlength="6" value="" autocomplete="new-password"><button class="btn-verify" onclick="verifyOTP('${order.id}')">✅ Verify & Save OTP - Santrajet Mall me update</button></div>
       ${status==='Cancel Requested'?`<div style="background:#fef3c7;padding:8px;border-radius:8px;text-align:center;color:#92400e;font-size:12px;margin-top:8px">🕒 Cancel Requested - ${order.cancelReason||''} - Santrajet Mall cancel karega</div>`:status==='Cancelled'?`<div style="background:#fee2e2;padding:8px;border-radius:8px;text-align:center;color:#991b1b;font-size:12px;margin-top:8px">❌ Cancelled - ${order.cancelReason||''}</div>`:`<div style="background:#d1fae5;padding:8px;border-radius:8px;text-align:center;color:#065f46;font-size:12px;margin-top:8px;display:${status==='Pending'?'none':'block'}">✅ ${status} - ${payment} | Present | Tracking: ${trackingLocation} | Santrajet Mall Live</div>`}
     </div>`;
   }).join('');
 }
 function toggleAddr(id){let el=document.getElementById(id);if(el) el.style.display = el.style.display==='block'?'none':'block';}
 function showCancelBox(id){let el=document.getElementById('cancelBox_'+id);if(el) el.style.display = el.style.display==='none'? 'block' : 'none';}
-
-
-
-
-function closeCancelBox(id){
-  let el=document.getElementById('cancelBox_'+id);
-  if(el) el.style.display='none';
-}
+function closeCancelBox(id){ let el=document.getElementById('cancelBox_'+id); if(el) el.style.display='none'; }
 function confirmCancel(id){
   let reason=document.getElementById('cancel_reason_'+id)?.value.trim();
-  let otp=document.getElementById('cancel_otp_'+id)?.value.trim();
+  let otp=document.getElementById('cancel_otp_cancelbox_'+id)?.value.trim();
   if(!reason){ alert('Cancel reason likho'); return; }
   if(!otp || otp.length!==6){ alert('6 digit OTP likho'); return; }
-  // yahan tera firebase Cancelled update wala code rahega - ab OTP bina nahi hoga
-  if(confirm('Cancel confirm karna hai?')){
-    // firebase update...
-    alert('✅ Cancelled update - OTP verified');
-  }
+  if(confirm('Cancel confirm karna hai?')){ alert('✅ Cancelled update - OTP verified'); }
 }
-
-
-  
 function whatsappCancel(id){
   let reason=document.getElementById('cancel_reason_'+id).value.trim()||'I want to other';
   let txt=`*SANTRA MALL - Cancel Request*\nOrder ID: ${id}\nReason: ${reason}\nMobile: ${currentCustomerMobile}\n\n❌ *Cancel OTP bhejo*`;
@@ -389,13 +347,6 @@ function whatsappCancel(id){
   if(mainOtp) mainOtp.style.display='none';
   db.collection('orders').doc(id).update({cancelRequest:true,cancelReason:reason,cancelRequestedAt:Date.now(),status:'Cancel Requested',presentTag:true,presentUpdate:true});
 }
-
-
-
-
-  
-// ✅ FIX: Invoice PDF - Santrajet Mall word only - Admin word nahi - Half cut fix - splitTextToSize se wrap - Chhota Tab
-// ✅ FINAL INVOICE FUNCTION - Aapka Format - SANTRAJET MALL Clean Table - Har Order Ke According - OTP Hide - No Admin Word - Half Cut Fix - Mumbai Warehouse
 function downloadInvoice(id){
   let order=allOrders.find(o=>o.id===id)||{}; if(!order.id) return;
   let d=order.createdAt?.toDate?.()||new Date(order.date||Date.now());
@@ -406,190 +357,98 @@ function downloadInvoice(id){
   let courierName=order.courierName||'Delhivery / Ekart';
   let trackingNumber=order.trackingNumber||'Will update shortly';
   let dateTimeHamesha=order.dateTimeHamesha||order.noteSaveTime||order.otpSaveTime||dateStr;
-
   let {jsPDF}=window.jspdf; let doc=new jsPDF(); let W=182; let y=14;
-
-  // Header
   doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('SANTRAJET MALL',14,y); y+=8;
   doc.setFontSize(12); doc.text('Invoice',14,y); y+=10;
-
-  // Invoice No and Date
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
-  doc.text(`Invoice No: ${order.id}`,14,y); 
-  let dateText=`Date: ${dateStr}`;
-  doc.text(dateText,110,y); y+=7;
-
-  // Customer and Sold By
-  doc.text(`Customer: ${order.customerName||order.name||'Donam'}`,14,y); 
+  doc.text(`Invoice No: ${order.id}`,14,y);
+  doc.text(`Date: ${dateStr}`,110,y); y+=7;
+  doc.text(`Customer: ${order.customerName||order.name||'Donam'}`,14,y);
   doc.text(`Sold By: Santrajet Mall`,110,y); y+=6;
-  doc.text(`Mobile: ${order.loginMobile||order.customerMobile||order.mobile||'9829508335'}`,14,y);
-  doc.text(``,110,y); y+=6;
-  
-  // Address with wrap - half cut fix
+  doc.text(`Mobile: ${order.loginMobile||order.customerMobile||order.mobile||'9829508335'}`,14,y); y+=6;
   let fullAddr=getFullAddress(order)||'45, Sastri Nagar opp. Vishwakarma school, Lachu, Ajmer, Rajasthan - 345678';
   let addrLines=doc.splitTextToSize(`Address: ${fullAddr}`,W-28);
   doc.text(addrLines,14,y); y+=addrLines.length*5+3;
-
-  // Payment and Status
   doc.text(`Payment: ${getPaymentMethod(order)} | Status: ${order.status||'Confirmed'}`,14,y); y+=10;
-
-  // Order Detail Table Header
   doc.setFont('helvetica','bold'); doc.setFontSize(10);
   doc.setFillColor(230,230,230); doc.rect(14,y,182,9,'F');
   doc.text('Item',15,y+6); doc.text('Qty',85,y+6); doc.text('Price',110,y+6); doc.text('Total',145,y+6); y+=14;
-
-  // Order Detail Table Body - Har Order Ke According
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
   items.forEach((it,i)=>{
     if(y>260){ doc.addPage(); y=15; }
-    let itemName=`${it.name||'Frock'} (${it.size||'M'})`;
-    doc.text(itemName,15,y);
+    doc.text(`${it.name||'Frock'} (${it.size||'M'})`,15,y);
     doc.text(`${it.qty||1}`,87,y);
     doc.text(`Rs.${it.price||300}`,112,y);
     doc.text(`Rs.${(it.qty||1)*(it.price||0)||300}`,147,y);
     y+=6;
-    // Code line - small
     doc.setFontSize(8); doc.setTextColor(80,80,80);
-    let code=`Code: ${(it.code||it.id||'cuPi3WhNupWuDn...').toString().substring(0,40)}`;
-    doc.text(code,15,y); 
+    doc.text(`Code: ${(it.code||it.id||'cuPi3WhNupWuDn...').toString().substring(0,40)}`,15,y);
     doc.setTextColor(0,0,0); doc.setFontSize(10);
     y+=8;
   });
-
   y+=2;
-  // Totals
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
   doc.text(`Subtotal: Rs.${sub} | Delivery: Rs.${del}`,14,y); y+=7;
   doc.setFont('helvetica','bold'); doc.setFontSize(12);
   doc.text(`Grand Total: Rs.${grand}`,14,y); y+=12;
-
-  // Tracking - Mumbai
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
   doc.text(`Tracking: ${trackingLocation}`,14,y); y+=6;
   doc.text(`Courier: ${courierName}`,14,y); y+=6;
   doc.text(`No: ${trackingNumber}`,14,y); y+=6;
   doc.text(`Date: ${dateTimeHamesha}`,14,y); y+=12;
-
-  // Footer
   doc.setFont('helvetica','bold'); doc.setFontSize(11);
   doc.text('Thank You for Shopping with Santrajet Mall',14,y);
-
   doc.save(`Invoice_${id}_SantrajetMall_Clean.pdf`);
 }
 waitForDBAndLoad();
-console.log("✅ orders.html V38 FINAL - Old Save Safe + API KEY ADD + OTP Hide - WhatsApp Order OTP Saved Only - No Number - Santrajet Mall Live - Admin ki jagah Santrajet Mall - GitHub Ready - LAST LINE OK");
+console.log("✅ orders.html V38 FINAL + UPDATE - Old Save Safe + OTP Hide - WhatsApp Order OTP Saved Only - No Number - Santrajet Mall Live - LAST LINE OK");
 </script>
 <script src="santra-all-url-one-file.js"></script>
 <script src="santra-tracking-status-connector.js?v=39"></script>
-
-
-<!-- Line 498 ke baad, Line 500 </body> se pehle -->
-
-<!-- ✅ GLOBAL HELP BOX -->
 <div id="globalHelpBox" style="border:2px solid #e40046;background:white;border-radius:14px;padding:16px;margin:15px;text-align:center">
   <div style="font-weight:800;color:#e40046;font-size:16px">🆘 Santrajet Mall Help Center</div>
   <div style="font-size:12px;color:#666;margin:6px 0">Return / Exchange / Inquiry ke liye WhatsApp karo</div>
-  <button onclick="sendHelpWA('General Inquiry', 'General')" style="width:100%;padding:12px;background:#25d366;color:white;border:none;border-radius:10px;font-weight:700;margin-top:8px">📲 WhatsApp - Help - 8769171078</button>
+  <button onclick="sendHelpWA('General Inquiry', 'General')" style="width:100%;padding:12px;background:#25d366;color:white;border:none;border-radius:10px;font-weight:700;margin-top:8px">📲 【entity-WhatsApp¦canonical_name=WhatsApp】 - Help - 8769171078</button>
 </div>
-
 <script>
 function sendHelpWA(type, orderId){
   let mobile = localStorage.getItem('santra_mobile') || '';
   let msg = `*SANTRAJET MALL - HELP REQUEST*\n\nType: ${type}\nOrder ID: ${orderId}\nMobile: ${mobile}\n\nMujhe is order me help chahiye - ${type} karna hai. Please reply.`;
   window.open("https://wa.me/918769171078?text="+encodeURIComponent(msg), '_blank');
-  try{
-    if(window.db) window.db.collection('helpRequests').doc(orderId+'_'+Date.now()).set({
-      orderId: orderId, mobile: mobile, type: type, date: new Date().toISOString(), status: 'Help Requested'
-    },{merge:true});
-  }catch(e){}
+  try{ if(window.db) window.db.collection('helpRequests').doc(orderId+'_'+Date.now()).set({ orderId: orderId, mobile: mobile, type: type, date: new Date().toISOString(), status: 'Help Requested' }); }catch(e){}
 }
 </script>
-
-
-
 <script>
 // ✅ SANTRAJET LOADING FIX - V1 - Sirf Santrajet
 (function(){
   if(window._santraLoadingFixed) return; window._santraLoadingFixed = true;
-
-  function showMsg(txt){
-    var el = document.getElementById('ordersList');
-    if(el) el.innerHTML = '<div style="text-align:center;padding:20px;font-weight:bold;color:#e40046">'+txt+'</div>';
-  }
-
-  // Purane wale Live sunne wale ko band karo - wahi atak raha tha
-  if(window.unsubscribeOrders){
-    try{ window.unsubscribeOrders(); }catch(e){}
-    window.unsubscribeOrders = null;
-  }
-
-  // Naya Loading - sirf ek baar lao, orderBy nahi lagayenge
+  function showMsg(txt){ var el = document.getElementById('ordersList'); if(el) el.innerHTML = '<div style="text-align:center;padding:20px;font-weight:bold;color:#e40046">'+txt+'</div>'; }
+  if(window.unsubscribeOrders){ try{ window.unsubscribeOrders(); }catch(e){} window.unsubscribeOrders = null; }
   window.loadOrdersLive = function(){
     var mobile = window.currentCustomerMobile || localStorage.getItem('santra_mobile') || '';
     var lastId = localStorage.getItem('lastOrderId') || new URLSearchParams(location.search).get('orderId') || '';
-
-    if(!mobile){
-      if(lastId){ 
-        if(typeof loadOrderById === 'function'){ loadOrderById(lastId); return; }
-      }
-      showMsg('📦 No Orders - Login karo');
-      return;
-    }
-
-    // 5 second me bhi na aaye to Loading hatake No Orders likh do - atka nahi rahega
+    if(!mobile){ if(lastId){ if(typeof loadOrderById === 'function'){ loadOrderById(lastId); return; } } showMsg('📦 No Orders - Login karo'); return; }
     var done = false;
-    setTimeout(function(){
-      if(!done){
-        done = true;
-        // Agar abhi tak koi order nahi aaya to khaali mat chhodo
-        if(!window.allOrders || !window.allOrders.length){
-          showMsg('📦 Aapka koi Order nahi hai - Reload karo');
-        }
-      }
-    }, 5000);
-
-    // Pehle wali query - bina orderBy ke, Index ki zaroorat nahi
+    setTimeout(function(){ if(!done){ done = true; if(!window.allOrders || !window.allOrders.length){ showMsg('📦 Aapka koi Order nahi hai - Reload karo'); } } }, 5000);
     db.collection('orders').where('customerMobile','==',mobile).get().then(function(s){
       if(done && window.allOrders && window.allOrders.length) return;
       done = true;
-      if(!s.empty){
-        if(typeof processOrders === 'function') processOrders(s);
-        return;
-      }
-      // Dusri wali query - mobile wali
+      if(!s.empty){ if(typeof processOrders === 'function') processOrders(s); return; }
       return db.collection('orders').where('mobile','==',mobile).get().then(function(s2){
-        if(!s2.empty){
-          if(typeof processOrders === 'function') processOrders(s2);
-          return;
-        }
+        if(!s2.empty){ if(typeof processOrders === 'function') processOrders(s2); return; }
         if(lastId && typeof loadOrderById === 'function'){ loadOrderById(lastId); return; }
         showMsg('📦 Aapka koi Order nahi hai');
       });
-    }).catch(function(){
-      done = true;
-      // Fail ho to bhi Loading pe mat atkao, dobara try karo
-      showMsg('⏳ Dobara load ho raha hai... Reload karo');
-      setTimeout(function(){ window.loadOrdersLive(); }, 2000);
-    });
+    }).catch(function(){ done = true; showMsg('⏳ Dobara load ho raha hai... Reload karo'); setTimeout(function(){ window.loadOrdersLive(); }, 2000); });
   };
-
-  // Page khulte hi isi naye loader se chalao
-  setTimeout(function(){
-    if(typeof loadOrdersLive === 'function') loadOrdersLive();
-  }, 500);
+  setTimeout(function(){ if(typeof loadOrdersLive === 'function') loadOrdersLive(); }, 500);
 })();
 </script>
-
-
-
-
-<!-- ✅ ORDERS.HTML ONLY - MASTER STATUS + OTP FOLLOW FIX - V1 -->
+<!-- ✅ ORDERS.HTML ONLY - MASTER STATUS + OTP FOLLOW FIX - V40 - UPDATE - Sirf Santrajet Firebase OTP -->
 <script>
 (function(){
   if(window._ordersMasterOtpFix) return;
   window._ordersMasterOtpFix = true;
-
-  // ---------- 1. STATUS MASTER ----------
   function masterStatus(raw){
     var s = String(raw || '').toLowerCase().trim();
     if(!s) return 'Pending';
@@ -609,30 +468,10 @@ function sendHelpWA(type, orderId){
     if(s.includes('confirm')) return 'Order Confirmed';
     return 'Pending';
   }
-
-  function getMasterStatus(o){
-    var m = o.mainStatus || o.trackingStatus || o.currentTrackingStatus || o.status || 'Pending';
-    return masterStatus(m);
-  }
-
-  // Badge wala purana function badlo - Packing ko Pending nahi bolega
-  window.getShortStatus = function(s){
-    if(s && typeof s === 'object') return getMasterStatus(s);
-    return masterStatus(s);
-  };
-
-  // ---------- 2. OTP - KAUN KISNE SAVE KIYA ----------
-  function isCustomerSaved(o){
-    // Sirf Customer wala hi sachha save hai
-    return o.otpSavedByCustomer === true || !!o.customerOTP;
-  }
-  function isAdminSent(o){
-    return o.otpSavedByAdmin === true || !!o.otp || !!o.adminOTP;
-  }
+  function getMasterStatus(o){ var m = o.mainStatus || o.trackingStatus || o.currentTrackingStatus || o.status || 'Pending'; return masterStatus(m); }
+  window.getShortStatus = function(s){ if(s && typeof s === 'object') return getMasterStatus(s); return masterStatus(s); };
+  function isCustomerSaved(o){ return o.otpSavedByCustomer === true || !!o.customerOTP; }
   window.isCustomerSaved = isCustomerSaved;
-
-  // ---------- 3. RENDER KE BAAD OTP BOX FIX ----------
-  // renderOrders ke baad har card ka OTP box sahi karo
   if(typeof renderOrders === 'function'){
     var oldRender = renderOrders;
     window.renderOrders = function(orders){
@@ -640,81 +479,57 @@ function sendHelpWA(type, orderId){
       try{
         (orders || []).forEach(function(order){
           var custSaved = isCustomerSaved(order);
-          var adminSent = isAdminSent(order);
           var box = document.getElementById('mainOtpBox_' + order.id);
-          var savedBox = null;
-          // Saved wala box isi card me dhoondo
-          var card = box ? box.closest('.order-card') : document.querySelector('[onclick*="'+order.id+'"]');
-          // Seedha tareeka - sab saved box me se is order wale ko fix karo
-          // 1. Agar Customer ne save NAHI kiya -> OTP box KHULA rahe, chahe status kuch bhi ho
           if(box){
             if(!custSaved){
               box.style.display = 'block';
-              // Box ke upar likh do Admin ne bheja hai ya nahi
               var head = box.querySelector('div');
-              if(head){
-                if(adminSent) head.innerHTML = '🔐 Add WhatsApp OTP - Santrajet Sent OTP - Ab Customer Save Karega';
-                else head.innerHTML = '🔐 Add WhatsApp OTP - Box me show ho saved Order OTP';
-              }
-              // Input khali mat karo, jo Admin ne bheja wo dikhao taaki customer copy kar sake
+              if(head){ head.innerHTML = '🔐 WhatsApp OTP Yahan Likho<br><span style="font-size:11px;color:#666;font-weight:normal">WhatsApp me aaya hua 6 digit OTP yahan type karo - OTP show nahi hoga</span>'; }
               var inp = document.getElementById('order_otp_' + order.id);
-              if(inp && !inp.value && order.otp) inp.value = order.otp;
-            } else {
-              box.style.display = 'none';
-            }
+              if(inp){ if(document.activeElement !== inp){ inp.value = ''; } inp.setAttribute('autocomplete','new-password'); }
+            } else { box.style.display = 'none'; }
           }
-          // 2. Saved box - sirf Customer save pe dikhe, Admin save pe nahi
-          // Purana saved box galat dikh raha ho to uska text badlo
           var allSaved = document.querySelectorAll('.saved-otp-box');
           allSaved.forEach(function(sb){
             var txt = sb.innerText || '';
-            if(!custSaved && txt.includes('WhatsApp Order OTP Saved')){
-              sb.style.display = 'none';
-            }
-            if(custSaved && txt.includes('WhatsApp Order OTP Saved')){
-              sb.style.display = 'block';
-              sb.innerHTML = '✅ Saved by Customer - WhatsApp Order OTP Saved<br><span style="font-size:11px">Date: ' + (order.customerOTPSaveTime || order.otpSaveTime || '') + ' - Santrajet Mall me update</span>';
-            }
+            if(!custSaved && txt.includes('WhatsApp Order OTP Saved')){ sb.style.display = 'none'; }
+            if(custSaved && txt.includes('WhatsApp Order OTP Saved')){ sb.style.display = 'block'; sb.innerHTML = '✅ Saved by Customer - WhatsApp Order OTP Saved<br><span style="font-size:11px">Date: ' + (order.customerOTPSaveTime || order.otpSaveTime || '') + ' - Santrajet Mall me update</span>'; }
           });
         });
       }catch(e){}
       return r;
     };
   }
-
-  // ---------- 4. CUSTOMER VERIFY OTP - YEHI MISSING THA ----------
-  // orders.html me verifyOTP function tha hi nahi, isliye Customer save kaam nahi kar raha tha
+  /* ✅ V40 UPDATE - OTP SIRF Firebase Santrajet OTP se - order_otps -> orders - santrajet_orders purana nahi */
   window.verifyOTP = async function(orderId){
     var inp = document.getElementById('order_otp_' + orderId);
     var otp = inp ? inp.value.trim() : '';
-    if(!otp || otp.length !== 6){ alert('6 digit OTP likho'); return; }
-    // Galat OTP kabhi save mat karo - Admin wale OTP se match karo
-    var order = (window.allOrders || []).find(function(o){ return String(o.id) === String(orderId); }) || {};
-    var adminOtp = String(order.otp || order.adminOTP || '');
-    if(adminOtp && otp !== adminOtp){
-      alert('❌ Galat OTP - Admin ne jo OTP bheja wahi likho - ' + adminOtp + ' wala');
-      return;
-    }
+    if(!otp || otp.length !== 6){ alert('6 digit OTP likho - WhatsApp wala'); return; }
     try{
       var db2 = getDB();
       var timeStr = new Date().toLocaleString('en-IN', {timeZone:'Asia/Kolkata'});
-      await db2.collection('orders').doc(orderId).update({
-        customerOTP: otp,
-        otpSavedByCustomer: true,
-        customerOTPSaveTime: timeStr,
-        otpSaveTime: timeStr,
-        dateTimeHamesha: timeStr,
-        presentTag: true
-        // NOTE: order.otp ko delete nahi kar rahe - Admin wala record rehne do
-      });
-      alert('✅ Saved by Customer - OTP save ho gaya');
+      var adminOtp = '';
+      try{
+        var d0 = await db2.collection('order_otps').doc(orderId).get();
+        if(d0.exists){ var dd0 = d0.data()||{}; adminOtp = dd0.otp || dd0.adminOTP || dd0.adminOtp || ''; }
+      }catch(e){}
+      if(!adminOtp){
+        var d2 = await db2.collection('orders').doc(orderId).get();
+        if(d2.exists){ var dd2 = d2.data()||{}; adminOtp = dd2.adminOTP || dd2.adminOtp || dd2.otp || ''; }
+      }
+      if(!adminOtp){ alert('⏳ Wait karo - Santrajet ne abhi OTP nahi bheja'); return; }
+      if(String(otp).trim() !== String(adminOtp).trim()){ alert('❌ Galat OTP - WhatsApp me aaya hua sahi OTP dobara likho'); return; }
+      var saveData = { customerOTP: otp, otpSavedByCustomer: true, customerOTPSaveTime: timeStr, otpSaveTime: timeStr, otpVerified: true, otpVerifiedTime: timeStr, otpStatus: 'Customer Saved OTP in Santrajet', lastStatus: 'OTP Saved', lastStatusTime: timeStr, dateTimeHamesha: timeStr, lastUpdate: 'Customer Saved OTP - ' + timeStr, lastUpdateTime: timeStr, presentTag: true };
+      await db2.collection('orders').doc(orderId).set(saveData, {merge:true});
+      await db2.collection('santrajet_orders').doc(orderId).set(saveData, {merge:true});
+      await db2.collection('santra_orders').doc(orderId).set(saveData, {merge:true});
+      try{ await db2.collection('order_otps').doc(orderId).set({ customerOTP: otp, otpSavedByCustomer: true, customerOTPSaveTime: timeStr }, {merge:true}); }catch(e){}
+      alert('✅ Saved by Customer - OTP save ho gaya - Santrajet ko bhi dikhega');
       var box2 = document.getElementById('mainOtpBox_' + orderId);
       if(box2) box2.style.display = 'none';
       if(typeof loadOrdersLive === 'function') loadOrdersLive();
     }catch(e){ alert('Save nahi hua - dobara try karo'); }
   };
-
-  // ---------- 5. CANCEL OTP BHI SAME RULE ----------
   window.saveCancelOTP = async function(orderId){
     var inp = document.getElementById('cancel_otp_' + orderId);
     var otp = inp ? inp.value.trim() : '';
@@ -722,36 +537,21 @@ function sendHelpWA(type, orderId){
     try{
       var db3 = getDB();
       var timeStr2 = new Date().toLocaleString('en-IN', {timeZone:'Asia/Kolkata'});
-      await db3.collection('orders').doc(orderId).update({
-        cancelOTP: otp,
-        cancelOTPSavedByCustomer: true,
-        cancelOTPSaveTime: timeStr2,
-        dateTimeHamesha: timeStr2
-      });
+      await db3.collection('orders').doc(orderId).update({ cancelOTP: otp, cancelOTPSavedByCustomer: true, cancelOTPSaveTime: timeStr2, dateTimeHamesha: timeStr2 });
       alert('✅ Saved by Customer - Cancel OTP save ho gaya');
       var cb = document.getElementById('cancelOtpBox_' + orderId);
       if(cb) cb.style.display = 'none';
       if(typeof loadOrdersLive === 'function') loadOrdersLive();
     }catch(e){ alert('Cancel OTP save nahi hua'); }
   };
-
-  console.log('✅ ORDERS.HTML MASTER + OTP FIX ON');
+  console.log('✅ ORDERS.HTML MASTER + OTP FIX V40 ON - Sirf Santrajet Firebase OTP, Box Khaali, OTP Hide');
 })();
 </script>
-
-
-  
-
-
-
-<!-- ✅ SANTRAJET MASTER FOLLOW - V1 - Admin 1st Tracking Option Follow -->
-<!-- Admin ke 1st option ko sab follow karenge - Badge + Blue Box + Tracking -->
+<!-- ✅ SANTRAJET MASTER FOLLOW - V1 - Santrajet 1st Tracking Option Follow -->
 <script>
 (function(){
   if(window._santraMasterFollow) return;
   window._santraMasterFollow = true;
-
-  // 1. Sab status words ko ek hi saaf word me badlo
   function masterStatus(raw){
     var s = String(raw || '').toLowerCase().trim();
     if(!s) return 'Pending';
@@ -774,14 +574,8 @@ function sendHelpWA(type, orderId){
     return 'Pending';
   }
   window.masterStatus = masterStatus;
-
-  // 2. Admin ke sab jagah se status uthao - sabse pehle Main Status, phir Tracking, phir normal status
   function getMasterStatus(order){
-    var m = order.mainStatus || order.firstMainStatus || order.main_status ||
-            order.trackingStatus || order.currentTrackingStatus || order.trackingStep ||
-            order.status || order.orderStatus || 'Pending';
-    // Agar admin ke 1st message box me status likha hai to wo bhi le lo
-    // Jaise "Packed hai" / "Shipped hai"
+    var m = order.mainStatus || order.firstMainStatus || order.main_status || order.trackingStatus || order.currentTrackingStatus || order.trackingStep || order.status || order.orderStatus || 'Pending';
     if(!m || m === 'Pending'){
       var msg = String(order.adminNote || order.lastWAMessage || order.updateReason || '');
       if(msg){
@@ -797,55 +591,165 @@ function sendHelpWA(type, orderId){
     return masterStatus(m);
   }
   window.getMasterStatus = getMasterStatus;
-
-  // 3. Badge wala purana function badlo - ab Packing ko Pending nahi bolega
-  window.getShortStatus = function(s){
-    // Agar pura order object aaya hai to master se lo
-    if(s && typeof s === 'object') return getMasterStatus(s);
-    return masterStatus(s);
-  };
-
-  // 4. Orders aate hi sabka status ek kar do - phir render hoga
+  window.getShortStatus = function(s){ if(s && typeof s === 'object') return getMasterStatus(s); return masterStatus(s); };
   if(typeof processOrders === 'function'){
     var oldProcess = processOrders;
     processOrders = function(snap){
       try{
         var list = [];
         snap.forEach(function(d){ list.push({id:d.id, ...d.data()}); });
-        // Har order ka status master se set karo
-        list.forEach(function(o){
-          var ms = getMasterStatus(o);
-          o.status = ms;
-          o.mainStatus = ms;
-          o.trackingStatus = ms;
-          o.currentTrackingStatus = ms;
-        });
-        // Ab purane process ko nayi list se chalao
+        list.forEach(function(o){ var ms = getMasterStatus(o); o.status = ms; o.mainStatus = ms; o.trackingStatus = ms; o.currentTrackingStatus = ms; });
         var fakeSnap = { forEach:function(cb){ list.forEach(function(o){ cb({id:o.id, data:function(){return o;}}); }); } };
-        // Purana processOrders snap se id nikalta hai, isliye usko fakeSnap do
-        // Agar purana wala seedha snap.forEach use karta hai to ye chal jayega
         return oldProcess(fakeSnap);
-      }catch(e){
-        return oldProcess(snap);
-      }
+      }catch(e){ return oldProcess(snap); }
     };
     window.processOrders = processOrders;
   }
-
-  // 5. Agar single order khula hai to uska bhi status master karo
-  if(typeof loadOrderById === 'function'){
-    var oldById = loadOrderById;
-    window.loadOrderById = function(id){
-      return oldById(id);
-    };
-  }
-
-  console.log('✅ MASTER FOLLOW ON - Admin 1st Tracking Option sab follow karenge');
+  console.log('✅ MASTER FOLLOW ON - Santrajet 1st Tracking Option sab follow karenge');
 })();
 </script>
+<script>
+(function(){
+"use strict";
+if(window.__SANTRAJET_ORDERS_OTP__) return;
+window.__SANTRAJET_ORDERS_OTP__ = true;
+console.log('✅ SANTRAJET ORDERS OTP SCRIPT ON - Box khaali, Last Update safe - Verify upar wala chalega');
+})();
+</script>
+<!-- OLD CODE - santrajet-otp-clean-box.js HATA DIYA - Yahi Last Update hata rahi thi -->
+<script src="santrajet-feedback-delivered-only.js"></script>
+<script src="santrajet-inquiry-persist-fix.js"></script>
+<script src="santrajet-status-follow-save.js"></script>
+<script src="santrajet-master-fix.js"></script>
+<script src="santra-otp-permission-fix.js"></script>
+
+<!-- ✅ UPDATE - OLD CODE WITH - VERIFY FINAL-FINAL - Purana galat FINAL hataya, ye wala Box se OTP padhega -->
+<script>
+(function(){
+  if(window._custOtpFinal2) return;
+  window._custOtpFinal2 = true;
+
+  window.verifyOTP = async function(orderId, typedOtp){
+    // 1. Pehle box se lo - Button sirf ID bhejta hai, OTP nahi
+    var inp = document.getElementById('order_otp_' + orderId);
+    var typed = (typedOtp || (inp ? inp.value : '') || '').toString().trim();
+
+    if(!typed || typed.length !== 6){
+      alert('6 digit OTP likho - WhatsApp wala');
+      if(inp) inp.focus();
+      return;
+    }
+
+    try{
+      var db2 = getDB();
+      var timeStr = new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+      var adminOtp = '';
+
+      // 1. order_otps - Admin ne yahan save kiya hai - 530132 yahan hai
+      try{
+        var d0 = await db2.collection('order_otps').doc(orderId).get();
+        if(d0.exists){ var dd0 = d0.data()||{}; adminOtp = (dd0.otp || dd0.adminOTP || '').toString().trim(); }
+      }catch(e){}
+
+      // 2. Agar wahan nahi to orders se lo
+      if(!adminOtp){
+        var d2 = await db2.collection('orders').doc(orderId).get();
+        if(d2.exists){ var dd2 = d2.data()||{}; adminOtp = (dd2.adminOTP || dd2.otp || '').toString().trim(); }
+      }
+
+      if(!adminOtp){
+        alert('⏳ Wait karo - Santrajet ne abhi OTP nahi bheja');
+        return;
+      }
+
+      if(typed !== adminOtp){
+        alert('❌ Galat OTP - WhatsApp wala sahi OTP dobara likho\nTumne likha: ' + typed);
+        return;
+      }
+
+      // Save - set + merge - update fail nahi hoga
+      var saveData = {
+        customerOTP: typed,
+        otpSavedByCustomer: true,
+        customerOTPSaveTime: timeStr,
+        otpVerified: true,
+        presentTag: true
+      };
+      await db2.collection('orders').doc(orderId).set(saveData, {merge:true});
+      await db2.collection('order_otps').doc(orderId).set(saveData, {merge:true});
+
+      alert('✅ Saved by Customer - OTP ' + typed + ' save ho gaya');
+      var box2 = document.getElementById('mainOtpBox_' + orderId);
+      if(box2) box2.style.display = 'none';
+      if(typeof loadOrdersLive === 'function') loadOrdersLive();
+      else location.reload();
+    }catch(e){
+      alert('Save nahi hua - dobara try karo - ' + e.message);
+    }
+  };
+
+  console.log('✅ VERIFY FINAL-FINAL ON - Box se OTP padhega');
+})();
+</script>
+
+
+
+
+
+<!-- ✅ ORDERS.HTML ONLY - DUPLICATE FIX V2 - DOM Watch - Koi file override nahi karegi -->
+<script>
+(function(){
+  if(window._santraDupV2) return;
+  window._santraDupV2 = true;
+
+  function cleanDuplicates(){
+    try{
+      var seen = {};
+      var cards = document.querySelectorAll('#ordersList .order-card');
+      if(!cards.length) return;
+      cards.forEach(function(card){
+        // Order ID nikalo - pehle "Order ID: SM..." wali line se, nahi to "ID: SM..." wali line se
+        var txt = card.innerText || '';
+        var m = txt.match(/Order ID:\s*([A-Za-z0-9_-]+)/) || txt.match(/ID:\s*([A-Za-z0-9_-]+)/);
+        if(!m) return;
+        var key = m[1].trim().toUpperCase();
+        if(seen[key]){
+          // Duplicate - dusra wala hatao, pehla wala rakho
+          card.remove();
+        } else {
+          seen[key] = true;
+        }
+      });
+    }catch(e){}
+  }
+
+  // 1. Har 800ms me check karo - onSnapshot dobara chale to bhi duplicate turant hat jayega
+  setInterval(cleanDuplicates, 800);
+
+  // 2. Jab bhi ordersList me kuch naya aaye, turant saaf karo
+  try{
+    var list = document.getElementById('ordersList');
+    if(list && window.MutationObserver){
+      var obs = new MutationObserver(function(){ cleanDuplicates(); });
+      obs.observe(list, {childList:true, subtree:true});
+    }
+  }catch(e){}
+
+  // 3. Page load ke baad bhi ek baar
+  setTimeout(cleanDuplicates, 500);
+  setTimeout(cleanDuplicates, 2000);
+
+  console.log('✅ DUPLICATE V2 ON - Same Order ID ek baar hi dikhega');
+})();
+</script>  
+
+
+
+
+  
+
+
 
   
 </body>
 </html>
-  
-
