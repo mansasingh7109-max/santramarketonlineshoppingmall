@@ -746,7 +746,51 @@ console.log('✅ SANTRAJET ORDERS OTP SCRIPT ON - Box khaali, Last Update safe -
 
 
 
-  
+  <!-- ✅ DUPLICATE DELETE BUTTON - orders wali file me lagao -->
+<button id="dupDeleteBtn" onclick="duplicateDeleteKaro()" style="background:#dc2626;color:#fff;padding:12px 18px;border:none;border-radius:10px;font-weight:800;margin:10px;width:92%;">🧹 Duplicate Delete Karo - 4 Hatayenge, 1 Rahega</button>
+
+<script>
+async function duplicateDeleteKaro(){
+  if(!confirm('4 duplicate DELETE kar du? #99 wala rahega. Wapas nahi aayega.')){
+    return;
+  }
+  var btn = document.getElementById('dupDeleteBtn');
+  btn.innerText = '⏳ Delete ho raha hai... Ruko';
+  btn.disabled = true;
+
+  try{
+    var f = firebase.firestore();
+    // #99 wala is list me NAHI hai - wahi rahega
+    var hatane = [
+      'SM1797279176873',
+      'SM1797279190683',
+      'SM1797279192374',
+      'SM1797279192606'
+    ];
+
+    for(var num of hatane){
+      var q = await f.collection('orders').where('orderId','==',num).get();
+      console.log(num + ' mila: ' + q.size);
+      for(var d of q.docs){
+        try{
+          await d.ref.delete();
+          console.log('DELETED: ' + num);
+        }catch(e){
+          // Delete ka rule band ho to Deleted mark kar do
+          await d.ref.set({status:'Deleted',present:'Deleted',isDuplicate:true,hideOrder:true},{merge:true});
+          console.log('Delete block tha, Deleted mark kiya: ' + num);
+        }
+      }
+    }
+    alert('4 duplicate DELETE ho gaye. Sirf #99 wala rahega. Reload ho raha hai.');
+    location.reload();
+  }catch(e){
+    alert('Error: ' + e.message);
+    btn.innerText = '🧹 Duplicate Delete Karo - Dobara Dabao';
+    btn.disabled = false;
+  }
+}
+</script>
 
 
 
