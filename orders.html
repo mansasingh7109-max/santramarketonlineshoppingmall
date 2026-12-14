@@ -580,6 +580,270 @@ function sendHelpWA(type, orderId){
 })();
 </script>
 
+
+
+
+<!-- ✅ ORDERS.HTML ONLY - MASTER STATUS + OTP FOLLOW FIX - V1 -->
+<script>
+(function(){
+  if(window._ordersMasterOtpFix) return;
+  window._ordersMasterOtpFix = true;
+
+  // ---------- 1. STATUS MASTER ----------
+  function masterStatus(raw){
+    var s = String(raw || '').toLowerCase().trim();
+    if(!s) return 'Pending';
+    if(s.includes('cancel request')) return 'Cancel Requested';
+    if(s.includes('cancel')) return 'Cancelled';
+    if(s.includes('out for') || s.includes('out of delivery')) return 'Out of delivery';
+    if(s.includes('deliver')) return 'Delivered';
+    if(s.includes('return')) return 'Return';
+    if(s.includes('refund')) return 'Refund';
+    if(s.includes('exchange')) return 'Exchange';
+    if(s.includes('delay')) return 'Delay';
+    if(s.includes('soon')) return 'Soon reach';
+    if(s.includes('shipping')) return 'Shipping';
+    if(s.includes('ship')) return 'Shipped';
+    if(s.includes('packing')) return 'Packing';
+    if(s.includes('pack')) return 'Packed';
+    if(s.includes('confirm')) return 'Order Confirmed';
+    return 'Pending';
+  }
+
+  function getMasterStatus(o){
+    var m = o.mainStatus || o.trackingStatus || o.currentTrackingStatus || o.status || 'Pending';
+    return masterStatus(m);
+  }
+
+  // Badge wala purana function badlo - Packing ko Pending nahi bolega
+  window.getShortStatus = function(s){
+    if(s && typeof s === 'object') return getMasterStatus(s);
+    return masterStatus(s);
+  };
+
+  // ---------- 2. OTP - KAUN KISNE SAVE KIYA ----------
+  function isCustomerSaved(o){
+    // Sirf Customer wala hi sachha save hai
+    return o.otpSavedByCustomer === true || !!o.customerOTP;
+  }
+  function isAdminSent(o){
+    return o.otpSavedByAdmin === true || !!o.otp || !!o.adminOTP;
+  }
+  window.isCustomerSaved = isCustomerSaved;
+
+  // ---------- 3. RENDER KE BAAD OTP BOX FIX ----------
+  // renderOrders ke baad har card ka OTP box sahi karo
+  if(typeof renderOrders === 'function'){
+    var oldRender = renderOrders;
+    window.renderOrders = function(orders){
+      var r = oldRender(orders);
+      try{
+        (orders || []).forEach(function(order){
+          var custSaved = isCustomerSaved(order);
+          var adminSent = isAdminSent(order);
+          var box = document.getElementById('mainOtpBox_' + order.id);
+          var savedBox = null;
+          // Saved wala box isi card me dhoondo
+          var card = box ? box.closest('.order-card') : document.querySelector('[onclick*="'+order.id+'"]');
+          // Seedha tareeka - sab saved box me se is order wale ko fix karo
+          // 1. Agar Customer ne save NAHI kiya -> OTP box KHULA rahe, chahe status kuch bhi ho
+          if(box){
+            if(!custSaved){
+              box.style.display = 'block';
+              // Box ke upar likh do Admin ne bheja hai ya nahi
+              var head = box.querySelector('div');
+              if(head){
+                if(adminSent) head.innerHTML = '🔐 Add WhatsApp OTP - Santrajet Sent OTP - Ab Customer Save Karega';
+                else head.innerHTML = '🔐 Add WhatsApp OTP - Box me show ho saved Order OTP';
+              }
+              // Input khali mat karo, jo Admin ne bheja wo dikhao taaki customer copy kar sake
+              var inp = document.getElementById('order_otp_' + order.id);
+              if(inp && !inp.value && order.otp) inp.value = order.otp;
+            } else {
+              box.style.display = 'none';
+            }
+          }
+          // 2. Saved box - sirf Customer save pe dikhe, Admin save pe nahi
+          // Purana saved box galat dikh raha ho to uska text badlo
+          var allSaved = document.querySelectorAll('.saved-otp-box');
+          allSaved.forEach(function(sb){
+            var txt = sb.innerText || '';
+            if(!custSaved && txt.includes('WhatsApp Order OTP Saved')){
+              sb.style.display = 'none';
+            }
+            if(custSaved && txt.includes('WhatsApp Order OTP Saved')){
+              sb.style.display = 'block';
+              sb.innerHTML = '✅ Saved by Customer - WhatsApp Order OTP Saved<br><span style="font-size:11px">Date: ' + (order.customerOTPSaveTime || order.otpSaveTime || '') + ' - Santrajet Mall me update</span>';
+            }
+          });
+        });
+      }catch(e){}
+      return r;
+    };
+  }
+
+  // ---------- 4. CUSTOMER VERIFY OTP - YEHI MISSING THA ----------
+  // orders.html me verifyOTP function tha hi nahi, isliye Customer save kaam nahi kar raha tha
+  window.verifyOTP = async function(orderId){
+    var inp = document.getElementById('order_otp_' + orderId);
+    var otp = inp ? inp.value.trim() : '';
+    if(!otp || otp.length !== 6){ alert('6 digit OTP likho'); return; }
+    // Galat OTP kabhi save mat karo - Admin wale OTP se match karo
+    var order = (window.allOrders || []).find(function(o){ return String(o.id) === String(orderId); }) || {};
+    var adminOtp = String(order.otp || order.adminOTP || '');
+    if(adminOtp && otp !== adminOtp){
+      alert('❌ Galat OTP - Admin ne jo OTP bheja wahi likho - ' + adminOtp + ' wala');
+      return;
+    }
+    try{
+      var db2 = getDB();
+      var timeStr = new Date().toLocaleString('en-IN', {timeZone:'Asia/Kolkata'});
+      await db2.collection('orders').doc(orderId).update({
+        customerOTP: otp,
+        otpSavedByCustomer: true,
+        customerOTPSaveTime: timeStr,
+        otpSaveTime: timeStr,
+        dateTimeHamesha: timeStr,
+        presentTag: true
+        // NOTE: order.otp ko delete nahi kar rahe - Admin wala record rehne do
+      });
+      alert('✅ Saved by Customer - OTP save ho gaya');
+      var box2 = document.getElementById('mainOtpBox_' + orderId);
+      if(box2) box2.style.display = 'none';
+      if(typeof loadOrdersLive === 'function') loadOrdersLive();
+    }catch(e){ alert('Save nahi hua - dobara try karo'); }
+  };
+
+  // ---------- 5. CANCEL OTP BHI SAME RULE ----------
+  window.saveCancelOTP = async function(orderId){
+    var inp = document.getElementById('cancel_otp_' + orderId);
+    var otp = inp ? inp.value.trim() : '';
+    if(!otp || otp.length !== 6){ alert('6 digit Cancel OTP likho'); return; }
+    try{
+      var db3 = getDB();
+      var timeStr2 = new Date().toLocaleString('en-IN', {timeZone:'Asia/Kolkata'});
+      await db3.collection('orders').doc(orderId).update({
+        cancelOTP: otp,
+        cancelOTPSavedByCustomer: true,
+        cancelOTPSaveTime: timeStr2,
+        dateTimeHamesha: timeStr2
+      });
+      alert('✅ Saved by Customer - Cancel OTP save ho gaya');
+      var cb = document.getElementById('cancelOtpBox_' + orderId);
+      if(cb) cb.style.display = 'none';
+      if(typeof loadOrdersLive === 'function') loadOrdersLive();
+    }catch(e){ alert('Cancel OTP save nahi hua'); }
+  };
+
+  console.log('✅ ORDERS.HTML MASTER + OTP FIX ON');
+})();
+</script>
+
+
+  
+
+
+
+<!-- ✅ SANTRAJET MASTER FOLLOW - V1 - Admin 1st Tracking Option Follow -->
+<!-- Admin ke 1st option ko sab follow karenge - Badge + Blue Box + Tracking -->
+<script>
+(function(){
+  if(window._santraMasterFollow) return;
+  window._santraMasterFollow = true;
+
+  // 1. Sab status words ko ek hi saaf word me badlo
+  function masterStatus(raw){
+    var s = String(raw || '').toLowerCase().trim();
+    if(!s) return 'Pending';
+    if(s.includes('cancel request')) return 'Cancel Requested';
+    if(s.includes('cancel')) return 'Cancelled';
+    if(s.includes('deliver') && s.includes('out')) return 'Out of delivery';
+    if(s.includes('out for')) return 'Out of delivery';
+    if(s.includes('deliver')) return 'Delivered';
+    if(s.includes('return')) return 'Return';
+    if(s.includes('refund')) return 'Refund';
+    if(s.includes('exchange')) return 'Exchange';
+    if(s.includes('delay')) return 'Delay';
+    if(s.includes('soon')) return 'Soon reach';
+    if(s.includes('ship') && s.includes('ping')) return 'Shipping';
+    if(s.includes('ship')) return 'Shipped';
+    if(s.includes('pack') && s.includes('ing')) return 'Packing';
+    if(s.includes('pack')) return 'Packed';
+    if(s.includes('confirm')) return 'Order Confirmed';
+    if(s.includes('pending') || s.includes('otp')) return 'Pending';
+    return 'Pending';
+  }
+  window.masterStatus = masterStatus;
+
+  // 2. Admin ke sab jagah se status uthao - sabse pehle Main Status, phir Tracking, phir normal status
+  function getMasterStatus(order){
+    var m = order.mainStatus || order.firstMainStatus || order.main_status ||
+            order.trackingStatus || order.currentTrackingStatus || order.trackingStep ||
+            order.status || order.orderStatus || 'Pending';
+    // Agar admin ke 1st message box me status likha hai to wo bhi le lo
+    // Jaise "Packed hai" / "Shipped hai"
+    if(!m || m === 'Pending'){
+      var msg = String(order.adminNote || order.lastWAMessage || order.updateReason || '');
+      if(msg){
+        if(msg.toLowerCase().includes('delivered')) m = 'Delivered';
+        else if(msg.toLowerCase().includes('out for') || msg.toLowerCase().includes('out of delivery')) m = 'Out of delivery';
+        else if(msg.toLowerCase().includes('shipped')) m = 'Shipped';
+        else if(msg.toLowerCase().includes('shipping')) m = 'Shipping';
+        else if(msg.toLowerCase().includes('packed')) m = 'Packed';
+        else if(msg.toLowerCase().includes('packing')) m = 'Packing';
+        else if(msg.toLowerCase().includes('confirmed')) m = 'Order Confirmed';
+      }
+    }
+    return masterStatus(m);
+  }
+  window.getMasterStatus = getMasterStatus;
+
+  // 3. Badge wala purana function badlo - ab Packing ko Pending nahi bolega
+  window.getShortStatus = function(s){
+    // Agar pura order object aaya hai to master se lo
+    if(s && typeof s === 'object') return getMasterStatus(s);
+    return masterStatus(s);
+  };
+
+  // 4. Orders aate hi sabka status ek kar do - phir render hoga
+  if(typeof processOrders === 'function'){
+    var oldProcess = processOrders;
+    processOrders = function(snap){
+      try{
+        var list = [];
+        snap.forEach(function(d){ list.push({id:d.id, ...d.data()}); });
+        // Har order ka status master se set karo
+        list.forEach(function(o){
+          var ms = getMasterStatus(o);
+          o.status = ms;
+          o.mainStatus = ms;
+          o.trackingStatus = ms;
+          o.currentTrackingStatus = ms;
+        });
+        // Ab purane process ko nayi list se chalao
+        var fakeSnap = { forEach:function(cb){ list.forEach(function(o){ cb({id:o.id, data:function(){return o;}}); }); } };
+        // Purana processOrders snap se id nikalta hai, isliye usko fakeSnap do
+        // Agar purana wala seedha snap.forEach use karta hai to ye chal jayega
+        return oldProcess(fakeSnap);
+      }catch(e){
+        return oldProcess(snap);
+      }
+    };
+    window.processOrders = processOrders;
+  }
+
+  // 5. Agar single order khula hai to uska bhi status master karo
+  if(typeof loadOrderById === 'function'){
+    var oldById = loadOrderById;
+    window.loadOrderById = function(id){
+      return oldById(id);
+    };
+  }
+
+  console.log('✅ MASTER FOLLOW ON - Admin 1st Tracking Option sab follow karenge');
+})();
+</script>
+
   
 </body>
 </html>
