@@ -697,39 +697,6 @@ console.log('✅ SANTRAJET ORDERS OTP SCRIPT ON - Box khaali, Last Update safe -
 
 
 
-<script>
-// ✅ PDF GAP FIX V2 - window.open ko nahi chhedega, sirf downloadInvoice ko pakdega
-(function(){
-if(window._pdfGapV2) return; window._pdfGapV2 = true;
-
-// Purani wali downloadInvoice ko bacha lo
-var _oldDownload = window.downloadInvoice;
-if(!_oldDownload) return;
-
-window.downloadInvoice = function(orderId){
-  // Pehle purana PDF khulne do
-  var r = _oldDownload(orderId);
-
-  // 1 sec baad PDF wale page me gap laga do
-  setTimeout(function(){
-    try{
-      var w = window._lastInvoiceWin;
-      if(!w || !w.document) return;
-      var st = w.document.createElement('style');
-      st.innerHTML = ''
-      + '.total-section,.grand-total{margin-top:30px !important;margin-bottom:30px !important;padding:18px 16px !important;border:1.5px solid #000 !important;border-radius:10px !important;line-height:2.2 !important;display:block !important}'
-      + '.tracking-box,.tracking-section{margin-top:30px !important;margin-bottom:30px !important;padding:18px 16px !important;border:1.5px solid #999 !important;border-radius:10px !important;line-height:2.2 !important;display:block !important}'
-      + '*{line-height:1.9 !important}';
-      w.document.head.appendChild(st);
-    }catch(e){}
-  }, 1000);
-
-  return r;
-};
-})();
-</script>
-        
-
 
 
 
