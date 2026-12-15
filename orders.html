@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        
+        <script src="//cdn.jsdelivr.net/npm/eruda"></script>
+        <script>eruda.init();</script>
 
   
 <title>📦 My Orders SANTRAJET Live - Santrajet Mall Live</title>
@@ -695,101 +696,13 @@ console.log('✅ SANTRAJET ORDERS OTP SCRIPT ON - Box khaali, Last Update safe -
 
 
 
-<!-- ✅ ORDERS.HTML ONLY - DUPLICATE FIX V2 - DOM Watch - Koi file override nahi karegi -->
-<script>
-(function(){
-  if(window._santraDupV2) return;
-  window._santraDupV2 = true;
-
-  function cleanDuplicates(){
-    try{
-      var seen = {};
-      var cards = document.querySelectorAll('#ordersList .order-card');
-      if(!cards.length) return;
-      cards.forEach(function(card){
-        // Order ID nikalo - pehle "Order ID: SM..." wali line se, nahi to "ID: SM..." wali line se
-        var txt = card.innerText || '';
-        var m = txt.match(/Order ID:\s*([A-Za-z0-9_-]+)/) || txt.match(/ID:\s*([A-Za-z0-9_-]+)/);
-        if(!m) return;
-        var key = m[1].trim().toUpperCase();
-        if(seen[key]){
-          // Duplicate - dusra wala hatao, pehla wala rakho
-          card.remove();
-        } else {
-          seen[key] = true;
-        }
-      });
-    }catch(e){}
-  }
-
-  // 1. Har 800ms me check karo - onSnapshot dobara chale to bhi duplicate turant hat jayega
-  setInterval(cleanDuplicates, 800);
-
-  // 2. Jab bhi ordersList me kuch naya aaye, turant saaf karo
-  try{
-    var list = document.getElementById('ordersList');
-    if(list && window.MutationObserver){
-      var obs = new MutationObserver(function(){ cleanDuplicates(); });
-      obs.observe(list, {childList:true, subtree:true});
-    }
-  }catch(e){}
-
-  // 3. Page load ke baad bhi ek baar
-  setTimeout(cleanDuplicates, 500);
-  setTimeout(cleanDuplicates, 2000);
-
-  console.log('✅ DUPLICATE V2 ON - Same Order ID ek baar hi dikhega');
-})();
-</script>  
 
 
 
 
-  <!-- ✅ DUPLICATE DELETE BUTTON - orders wali file me lagao -->
-<button id="dupDeleteBtn" onclick="duplicateDeleteKaro()" style="background:#dc2626;color:#fff;padding:12px 18px;border:none;border-radius:10px;font-weight:800;margin:10px;width:92%;">🧹 Duplicate Delete Karo - 4 Hatayenge, 1 Rahega</button>
 
-<script>
-async function duplicateDeleteKaro(){
-  if(!confirm('4 duplicate DELETE kar du? #99 wala rahega. Wapas nahi aayega.')){
-    return;
-  }
-  var btn = document.getElementById('dupDeleteBtn');
-  btn.innerText = '⏳ Delete ho raha hai... Ruko';
-  btn.disabled = true;
+  
 
-  try{
-    var f = firebase.firestore();
-    // #99 wala is list me NAHI hai - wahi rahega
-    var hatane = [
-      'SM1797279176873',
-      'SM1797279190683',
-      'SM1797279192374',
-      'SM1797279192606'
-    ];
-
-    for(var num of hatane){
-      var q = await f.collection('orders').where('orderId','==',num).get();
-      console.log(num + ' mila: ' + q.size);
-      for(var d of q.docs){
-        try{
-          await d.ref.delete();
-          console.log('DELETED: ' + num);
-        }catch(e){
-          // Delete ka rule band ho to Deleted mark kar do
-          await d.ref.set({status:'Deleted',present:'Deleted',isDuplicate:true,hideOrder:true},{merge:true});
-          console.log('Delete block tha, Deleted mark kiya: ' + num);
-        }
-      }
-    }
-    alert('4 duplicate DELETE ho gaye. Sirf #99 wala rahega. Reload ho raha hai.');
-    location.reload();
-  }catch(e){
-    alert('Error: ' + e.message);
-    btn.innerText = '🧹 Duplicate Delete Karo - Dobara Dabao';
-    btn.disabled = false;
-  }
-}
-</script>
 
 
 
