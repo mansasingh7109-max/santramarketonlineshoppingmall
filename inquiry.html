@@ -159,7 +159,9 @@ function loadOrderStatus(){
     db.collection('orders').doc(orderId).onSnapshot(function(doc){
       if(doc.exists){
         var d = doc.data() || {};
-        orderStatus = d.status || d.orderStatus || 'Pending';
+        orderStatus = d.mainStatus || d.status || d.trackingStatus || d.orderStatus || 'Pending';
+// Agar kisi me Delivered hai to wahi pakka
+if((d.mainStatus||'').toLowerCase().indexOf('deliver') > -1) orderStatus = 'Delivered';
         if(d.inquiryType && d.inquiryMsg && !isSent){
           isSent = true;
           selectedType = d.inquiryType;
@@ -328,5 +330,70 @@ location.href='https://wa.me/918769171078?text='+msg;
 }
 </script>
 <script src="customer-name-fix.js"></script>
+
+
+<script>
+// ✅ DELIVERED FOLLOW FIX - Admin ne Delivered kiya to orders.html + tracking dono me Delivered hi dikhega
+(function(){
+if(window._deliveredFollow) return; window._deliveredFollow = true;
+
+function getOrderIdFromPage(){
+  // URL se orderId nikalo, nahi to page ke text se
+  var q = new URLSearchParams(location.search);
+  var id = q.get('orderId') || q.get('id') || '';
+  if(id) return id;
+  var m = document.body.innerText.match(/SM\d{10,}/);
+  return m ? m[0] : '';
+}
+
+function applyDeliveredEverywhere(){
+  // 1. Page ke saare badge / text me Out of delivery ko Delivered karo
+  document.body.innerHTML = document.body.innerHTML; // refresh rokne ke liye nahi, sirf neeche wala kaam karega
+  var els = document.querySelectorAll('*');
+  els.forEach(function(el){
+    if(el.children.length === 0 && el.innerText){
+      var t = el.innerText.trim();
+      if(t === 'Out of delivery' || t.indexOf('Out of delivery') > -1 && el.innerText.length < 60){
+        el.innerText = el.innerText.replace(/Out of delivery/gi, 'Delivered');
+        el.style.background = '#d1fae5'; el.style.color = '#065f46';
+      }
+    }
+  });
+  // 2. Help / Inquiry button ko bhi Delivered samjhao
+  try{ localStorage.setItem('lastOrderStatus', 'Delivered'); }catch(e){}
+}
+
+// 3. Firebase se 3 jagah se check karo - jahan Delivered mile, wahi pakka
+function checkFirebase(){
+  var oid = getOrderIdFromPage();
+  if(!oid || !window.firebase || !window.db) return;
+  var cols = ['orders','santra_orders','santrajet_orders'];
+  cols.forEach(function(c){
+    try{
+      window.db.collection(c).doc(oid).onSnapshot(function(doc){
+        if(!doc.exists) return;
+        var d = doc.data() || {};
+        var st = (d.status || d.mainStatus || d.trackingStatus || '').toString();
+        if(st.toLowerCase().indexOf('deliver') > -1 && st.toLowerCase().indexOf('out') === -1){
+          // Kisi ek me Delivered mil gaya - ab baaki 2 me bhi likh do taaki dobara Out na aaye
+          cols.forEach(function(c2){
+            try{ window.db.collection(c2).doc(oid).set({status:'Delivered', mainStatus:'Delivered', trackingStatus:'Delivered'}, {merge:true}); }catch(e){}
+          });
+          applyDeliveredEverywhere();
+        }
+      });
+    }catch(e){}
+  });
+}
+
+setTimeout(checkFirebase, 1000);
+setTimeout(checkFirebase, 4000);
+// Har 10 sec me 1 baar check - baar-baar nahi, isliye hang nahi hoga
+setInterval(checkFirebase, 10000);
+
+})();
+</script>
+
+  
 </body>
 </html>
