@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Help / Inquiry - RESTRO FOR YOU</title>
+<title>Help / Inquiry - SANTRAJET MALL</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#fff8e1;min-height:100vh;padding-bottom:30px}
-.header{background:linear-gradient(90deg,#ff9800,#e91e63);color:#fff;padding:14px 15px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:100}
+.header{background:linear-gradient(90deg,#e40046,#ff6a00);color:#fff;padding:14px 15px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:100}
 .header h1{font-size:16px;flex:1}
 .back-btn{background:rgba(255,255,255,.25);border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:bold}
 .container{max-width:480px;margin:14px auto;padding:0 12px}
-.order-info{background:#fff;border-radius:12px;padding:12px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-left:5px solid #ff6a00;font-size:12px;line-height:1.8}
+.order-info{background:#fff;border-radius:12px;padding:12px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-left:5px solid #e40046;font-size:12px;line-height:1.8}
 .warn-box{display:none;background:#fef2f2;border:2px solid #fca5a5;color:#b91c1c;border-radius:12px;padding:16px;margin-bottom:14px;font-size:13px;font-weight:bold;text-align:center;line-height:1.7}
 .opt-btn{width:100%;padding:14px;border-radius:12px;font-weight:700;margin:6px 0;cursor:pointer;font-size:14px;border:1.5px solid;display:flex;align-items:center;gap:10px;text-align:left}
 .opt-btn .ico{font-size:20px}
@@ -30,15 +30,12 @@ body{background:#fff8e1;min-height:100vh;padding-bottom:30px}
 .star-btn{font-size:34px;background:none;border:none;cursor:pointer;padding:4px;filter:grayscale(1);opacity:.5}
 .star-btn.lit{filter:none;opacity:1}
 .note{text-align:center;font-size:11px;color:#888;margin-top:12px;line-height:1.6}
-.msg-box{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border:2px solid #ff6a00}
+.msg-box{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border:2px solid #e40046}
 .msg-input{width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;min-height:70px;margin-top:6px}
-/* ✅ OLD CODE SAVE - pehle ye tha */
-/* .opt-btn.locked{opacity:.35;filter:grayscale(1);pointer-events:none} */
-/* ✅ NEW UPDATE - LOCK ka matlab ab HIDE hai, grey nahi - sirf RRE group ke liye */
 .opt-btn.locked{display:none !important}
 .opt-btn.selected{border:2.5px solid #10b981;box-shadow:0 0 0 2px #d1fae5}
 .lock-info{display:none;background:#d1fae5;border:1.5px solid #10b981;border-radius:10px;padding:8px;text-align:center;font-weight:bold;color:#065f46;font-size:12px;margin:8px 0}
-.btn-change{background:#fff;border:1.5px solid #ff6a00;color:#ff6a00;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:8px}
+.btn-change{background:#fff;border:1.5px solid #e40046;color:#e40046;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:8px}
 .guide-box{display:none;background:#fff3cd;border:1.5px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;font-weight:bold;color:#92400e;font-size:12px;margin-bottom:10px;line-height:1.6}
 .ai-btn{position:fixed;bottom:20px;right:15px;z-index:999999;background:#7c3aed;color:#fff;border:none;padding:12px 16px;border-radius:25px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
 .ai-box{display:none;position:fixed;bottom:70px;right:15px;z-index:999999;background:#fff;border:2px solid #7c3aed;border-radius:12px;padding:12px;width:280px;max-width:85vw;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.3);line-height:1.6}
@@ -48,10 +45,10 @@ body{background:#fff8e1;min-height:100vh;padding-bottom:30px}
 <body>
 <div class="header">
 <button class="back-btn" onclick="history.back()">Back</button>
-<h1>Help / Inquiry - RESTRO FOR YOU</h1>
+<h1>Help / Inquiry - SANTRAJET MALL</h1>
 </div>
 <div class="container">
-<div id="warnBox" class="warn-box">⚠️ Ye order RESTRO FOR YOU ka nahi hai.<br>Santrajet ke order yahan nahi dikhenge.</div>
+<div id="warnBox" class="warn-box">⚠️ Ye order SANTRAJET MALL ka nahi hai.<br>Restro ke order yahan nahi dikhenge.</div>
 <div id="mainBox">
 <div class="order-info" id="orderInfo">Loading...</div>
 <div id="deliveredGuide" class="guide-box">⏳ Order abhi Delivered nahi hua hai.<br>Return / Refund / Exchange / Feedback Delivered ke baad hi khulega.<br>Abhi aap Question / Tracking kar sakte ho.</div>
@@ -66,11 +63,11 @@ body{background:#fff8e1;min-height:100vh;padding-bottom:30px}
 <div id="lockInfo" class="lock-info">✅ Aapne chuna: <span id="lockType"></span><button class="btn-change" onclick="changeSelection()">✏️ Change karo</button></div>
 
 <div id="msgBox" class="msg-box" style="display:none">
-<div style="font-weight:bold;color:#ff6a00" id="msgTitle">💰 Refund Request</div>
+<div style="font-weight:bold;color:#e40046" id="msgTitle">💰 Refund Request</div>
 <textarea id="inquiryMsg" class="msg-input" placeholder="Yahan likho - jaise: Size chhota hai, Refund chahiye..."></textarea>
 <button onclick="sendReqFinal()" style="width:100%;padding:12px;background:#10b981;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px;cursor:pointer">✅ Send Request - Admin ko jayega</button>
 <button onclick="sendReqWAOnly()" style="width:100%;padding:10px;background:#25D366;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:6px;cursor:pointer">📲 send message on whatsapp 8769171078</button>
-<div style="font-size:11px;color:#666;text-align:center;margin-top:6px">Thanks Restro For You</div>
+<div style="font-size:11px;color:#666;text-align:center;margin-top:6px">Thanks Santrajet Mall</div>
 </div>
 
 <div id="starBox" class="star-box">
@@ -100,36 +97,33 @@ body{background:#fff8e1;min-height:100vh;padding-bottom:30px}
 <script>
 var q=new URLSearchParams(location.search);
 var orderId=q.get('orderId')||'';
-var isNonRestroOrder=orderId&&!/^restro/i.test(orderId);
+// ✅ SANTRAJET CHECK - SM / SANTRA / SANTRAJET se shuru hone wala hi khulega, RESTRO wala nahi
+var isNonSantrajetOrder = orderId && !/^(SM|santra|santrajet)/i.test(orderId);
 var selectedType='';
 var mobile='';
 var name='';
 var isLocked=false;
 var isSent=false;
 var orderStatus='Pending';
-try{mobile=localStorage.getItem('restro_mobile')||localStorage.getItem('customer_mobile')||'';}catch(e){}
+try{mobile=localStorage.getItem('santra_mobile')||localStorage.getItem('restro_mobile')||localStorage.getItem('customer_mobile')||'';}catch(e){}
 try{name=localStorage.getItem('popup_name')||localStorage.getItem('customer_name')||'';}catch(e){}
 function getDB(){ try{ if(!firebase.apps.length){ var c=window.firebaseConfig||window.SANTRA_CONFIG||{apiKey:"AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA",authDomain:"santramarketshoppingmall.firebaseapp.com",projectId:"santramarketshoppingmall"}; firebase.initializeApp(c);} return firebase.firestore(); }catch(e){ return firebase.firestore(); } }
 var db=getDB();
-if(isNonRestroOrder){
+if(isNonSantrajetOrder){
 document.getElementById('warnBox').style.display='block';
 document.getElementById('mainBox').style.display='none';
 }else{
 document.getElementById('orderInfo').innerHTML='📦 <b>Order ID:</b> '+(orderId||'-')+'<br>👤 <b>Name:</b> '+(name||'Customer')+'<br>📱 <b>Mobile:</b> '+(mobile||'-')+'<br>📍 <b>Status:</b> <span id="statusText">Loading...</span>';
 }
 
-/* ✅ OLD CODE SAVE V6 - applyDeliveredRule same hai, sirf isLocked wala guard add kiya */
 function applyDeliveredRule(){
   var isDelivered = (orderStatus && orderStatus.toLowerCase().indexOf('delivered') >= 0);
-  // ✅ NEW UPDATE - agar RRE me se ek chuna hua hai to uska hide mat todo
   if(isLocked && (selectedType==='Return'||selectedType==='Refund'||selectedType==='Exchange')) {
-    // Sirf Status text + AI Help update karo, button mat chhedo
     var st0 = document.getElementById('statusText');
     if(st0) st0.innerText = orderStatus;
     updateAiHelpMsg();
     return;
   }
-  // ✅ NEW UPDATE - agar Send ho gaya to RRE wapas mat dikhao, QTF rehne do
   if(isSent){
     ['Return','Refund','Exchange'].forEach(function(t){ var b=document.getElementById('btn_'+t); if(b) b.style.display='none'; });
     var bQ2=document.getElementById('btn_Question'); if(bQ2) bQ2.style.display='';
@@ -159,14 +153,13 @@ function applyDeliveredRule(){
   updateAiHelpMsg();
 }
 function loadOrderStatus(){
-  if(!orderId || isNonRestroOrder) return;
+  if(!orderId || isNonSantrajetOrder) return;
   applyDeliveredRule();
   try{
     db.collection('orders').doc(orderId).onSnapshot(function(doc){
       if(doc.exists){
         var d = doc.data() || {};
         orderStatus = d.status || d.orderStatus || 'Pending';
-        // ✅ NEW UPDATE - Refresh par bhi pehle wala Saved dikhe, RRE hat jaye, QTF rahe
         if(d.inquiryType && d.inquiryMsg && !isSent){
           isSent = true;
           selectedType = d.inquiryType;
@@ -184,7 +177,7 @@ function loadOrderStatus(){
   setTimeout(function(){
     if(orderStatus === 'Pending'){
       try{
-        db.collection('restro_orders').doc(orderId).get().then(function(doc){
+        db.collection('santra_orders').doc(orderId).get().then(function(doc){
           if(doc.exists){
             var d2 = doc.data() || {};
             if(d2.status){ orderStatus = d2.status; applyDeliveredRule(); }
@@ -213,20 +206,8 @@ function toggleAiHelp(){
   else { updateAiHelpMsg(); box.style.display = 'block'; }
 }
 
-/* ✅ OLD CODE SAVE - selectReq same hai, sirf LOCK ki jagah GROUP HIDE kiya hai */
-/* OLD SAVE:
-['Return','Refund','Exchange','Question','Tracking','Feedback'].forEach(function(t){
-  var b=document.getElementById('btn_'+t);
-  if(!b) return;
-  if(t===type){ b.classList.remove('locked'); b.classList.add('selected'); }
-  else{ b.classList.add('locked'); b.classList.remove('selected'); }
-});
-- Baaki 5 grey hote the, hat te nahi the, Question / Tracking bhi band ho jate the
-*/
-/* ✅ NEW UPDATE - Group 1: Return / Refund / Exchange - 1 chuno to baaki 2 hatenge */
-/* Group 2: Question / Tracking / Feedback - hamesha rahenge */
 function selectReq(type){
-if(isNonRestroOrder)return;
+if(isNonSantrajetOrder)return;
 if((type==='Return' || type==='Refund' || type==='Exchange')){
   var isDel = (orderStatus && orderStatus.toLowerCase().indexOf('delivered') >= 0);
   if(!isDel){
@@ -235,10 +216,8 @@ if((type==='Return' || type==='Refund' || type==='Exchange')){
   }
 }
 if(isSent && (type==='Return'||type==='Refund'||type==='Exchange')){ alert('✅ Aapki '+selectedType+' Request already bhej di gayi hai. Dobara nahi bhej sakte.\nQuestion / Tracking kar sakte ho.'); return; }
-// ✅ NEW - RRE me se ek pehle se chuna hai to dusra RRE mat chuno, QTF chuno to chalne do
 if(isLocked && (type==='Return'||type==='Refund'||type==='Exchange') && type!==selectedType){ alert('⚠️ Aapne pehle hi '+selectedType+' chuna hai.\nBaaki 2 hat gaye hai.\nChange karna hai to upar ✏️ Change karo dabao.'); return; }
 selectedType=type;
-// ✅ NEW - Sirf RRE chuna to hi lock, QTF chuna to lock mat lagao
 if(type==='Return'||type==='Refund'||type==='Exchange'){
   isLocked=true;
   ['Return','Refund','Exchange'].forEach(function(t){
@@ -247,12 +226,9 @@ if(type==='Return'||type==='Refund'||type==='Exchange'){
     if(t===type){ b.style.display=''; b.classList.remove('locked'); b.classList.add('selected'); }
     else{ b.classList.add('locked'); b.style.display='none'; b.classList.remove('selected'); }
   });
-  // ✅ QTF ko haath mat lagao - hamesha rahenge
   var bQ=document.getElementById('btn_Question'); if(bQ) bQ.style.display='';
   var bT=document.getElementById('btn_Tracking'); if(bT) bT.style.display='';
-  // Feedback Delivered wala rule same rahega
 } else {
-  // Question / Tracking chuna - RRE ko mat chhedo, bas isko selected karo
   ['Question','Tracking'].forEach(function(t){
     var b=document.getElementById('btn_'+t);
     if(!b) return;
@@ -301,33 +277,28 @@ var data={
   presentTag:true
 };
 try{ await db.collection('orders').doc(orderId).set(data,{merge:true}); }catch(e){}
-try{ await db.collection('restro_orders').doc(orderId).set(data,{merge:true}); }catch(e){}
+try{ await db.collection('santra_orders').doc(orderId).set(data,{merge:true}); }catch(e){}
+try{ await db.collection('santrajet_orders').doc(orderId).set(data,{merge:true}); }catch(e){}
 try{ await db.collection('customerOrders').doc(orderId).set(data,{merge:true}); }catch(e){}
 try{ await db.collection('inquiries').add({orderId:orderId,...data}); }catch(e){}
-// ✅ NEW UPDATE - Notification bhi save hoga - Admin + Customer ID dono ko - 1 hi baar, duplicate nahi
 try{ await db.collection('notifications').add({title:'New '+selectedType+' Request',message:name+' - '+orderId+' - '+selectedType+' - '+msg,orderId:orderId,type:selectedType,customerName:name,mobile:mobile,time:timeStr,createdAt:Date.now(),seen:false,forAdmin:true,forCustomer:true}); }catch(e){}
 try{ await db.collection('admin_notifications').add({title:'New '+selectedType+' Request',message:name+' - '+orderId+' - '+selectedType+' - '+msg,orderId:orderId,type:selectedType,customerName:name,mobile:mobile,time:timeStr,createdAt:Date.now(),seen:false}); }catch(e){}
 
-var waMsg = '*RESTRO FOR YOU - '+selectedType.toUpperCase()+' REQUEST*%0A%0AOrder ID: '+encodeURIComponent(orderId)+'%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(mobile)+'%0A%0AType: '+encodeURIComponent(selectedType)+'%0AMessage: '+encodeURIComponent(msg)+'%0A%0A⏰ Update: '+encodeURIComponent(timeStr);
-window.open('https://wa.me/918769171078?text='+waMsg,'_blank');
+var waMsg = '*SANTRAJET MALL - '+selectedType.toUpperCase()+' REQUEST*%0A%0AOrder ID: '+encodeURIComponent(orderId)+'%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(mobile)+'%0A%0AType: '+encodeURIComponent(selectedType)+'%0AMessage: '+encodeURIComponent(msg)+'%0A%0A⏰ Update: '+encodeURIComponent(timeStr);
+// ✅ Allow / Deny nahi aayega - isi tab me khulega
+location.href='https://wa.me/918769171078?text='+waMsg;
 
-/* ✅ NEW UPDATE - SEND KE BAAD - RRE 3 hat jayenge, QTF rahenge, sirf 1 Saved box dikhega */
-/* OLD SAVE: sirf msgBox chhupta tha, option wapas dikhte the */
 var sentType = selectedType;
 isSent=true;
 isLocked=true;
-// RRE 3 hat jayenge
 ['Return','Refund','Exchange'].forEach(function(t){ var bb=document.getElementById('btn_'+t); if(bb) bb.style.display='none'; });
-// QTF hamesha rahenge
 var bQ3=document.getElementById('btn_Question'); if(bQ3){ bQ3.style.display=''; bQ3.classList.remove('selected'); }
 var bT3=document.getElementById('btn_Tracking'); if(bT3){ bT3.style.display=''; bT3.classList.remove('selected'); }
-// Feedback Delivered wala rule same
 if(orderStatus && orderStatus.toLowerCase().indexOf('delivered')>=0){ var bF3=document.getElementById('btn_Feedback'); if(bF3) bF3.style.display=''; }
 document.getElementById('lockInfo').style.display='none';
 document.getElementById('msgBox').style.display='none';
 document.getElementById('savedBox').style.display='block';
 document.getElementById('savedBox').innerHTML='✅ '+sentType+' Request Saved - Admin dekh lega<br><span style="font-size:11px;font-weight:normal">'+msg+'</span><br><span style="font-size:11px">⏰ Update: '+timeStr+'</span>';
-// ✅ NEW - Send ke baad selectedType ko QTF ke liye khali karo taaki Question / Tracking kar sake
 selectedType='';
 isLocked=false;
 alert('✅ Request Saved - Admin ko dikh jayega\n⏰ '+timeStr);
@@ -335,11 +306,11 @@ alert('✅ Request Saved - Admin ko dikh jayega\n⏰ '+timeStr);
 function sendReqWAOnly(){
 if(!selectedType) return;
 var msg=document.getElementById('inquiryMsg').value.trim()||('Mujhe is order me '+selectedType+' chahiye');
-var wa='*RESTRO FOR YOU - '+selectedType.toUpperCase()+' REQUEST*%0A%0AOrder ID: '+encodeURIComponent(orderId)+'%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(mobile)+'%0A%0AMessage: '+encodeURIComponent(msg);
-window.open('https://wa.me/918769171078?text='+wa,'_blank');
+var wa='*SANTRAJET MALL - '+selectedType.toUpperCase()+' REQUEST*%0A%0AOrder ID: '+encodeURIComponent(orderId)+'%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(mobile)+'%0A%0AMessage: '+encodeURIComponent(msg);
+location.href='https://wa.me/918769171078?text='+wa;
 }
 function toggleStars(){
-  if(isNonRestroOrder) return;
+  if(isNonSantrajetOrder) return;
   var isDel = (orderStatus && orderStatus.toLowerCase().indexOf('delivered') >= 0);
   if(!isDel){
     alert('⚠️ Order abhi '+orderStatus+' hai.\nFeedback / Rating Delivered ke baad hi de sakte ho.\nAbhi aap Question / Tracking kar sakte ho.');
@@ -349,22 +320,13 @@ function toggleStars(){
   el.style.display=(el.style.display==='block')?'none':'block';
 }
 function sendStar(n){
-if(isNonRestroOrder)return;
+if(isNonSantrajetOrder)return;
 for(var i=1;i<=5;i++){document.getElementById('st'+i).className='star-btn'+(i<=n?' lit':'');}
 var stars='';for(var j=0;j<n;j++){stars+='★';}
-var msg='*RESTRO FOR YOU - FEEDBACK*%0A%0AOrder ID: '+encodeURIComponent(orderId)+'%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(mobile)+'%0A%0A★ *Rating: '+n+'/5* '+encodeURIComponent(stars)+'%0A%0AMera feedback: ';
-window.open('https://wa.me/918769171078?text='+msg,'_blank');
+var msg='*SANTRAJET MALL - FEEDBACK*%0A%0AOrder ID: '+encodeURIComponent(orderId)+'%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(mobile)+'%0A%0A★ *Rating: '+n+'/5* '+encodeURIComponent(stars)+'%0A%0AMera feedback: ';
+location.href='https://wa.me/918769171078?text='+msg;
 }
 </script>
-<!-- ✅ OLD CODE SAVE - customer-name-fix.js same hai -->
 <script src="customer-name-fix.js"></script>
-<!-- ✅ NEW UPDATE NOTE - OLD: yahan 3 file thi -->
-<!-- <script src="inquiry-persist-fix.js"></script> -->
-<!-- <script src="message-save-all-fix.js"></script> -->
-<!-- <script src="date-time-save-fix.js"></script> -->
-<!-- NEW: Teeno hata di, kyunki 6 duplicate box bana rahi thi. Ab sab kaam isi file ke andar hai. -->
-<!-- ✅ NEW UPDATE NOTE - OLD: <script src="inquiry-cleanup-fix.js"></script> / <script src="inquiry-cleanup-fix-v2.js"></script> -->
-<!-- NEW: Ye bhi hata di, kyunki ab hide wala kaam isi file ke andar hai. Alag file ki zaroorat nahi. -->
-
 </body>
 </html>
