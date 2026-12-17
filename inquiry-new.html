@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help / Inquiry - SANTRAJET MALL</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff8e1;min-height:100vh;padding-bottom:30px}
+.header{background:linear-gradient(90deg,#e40046,#ff6a00);color:#fff;padding:14px 15px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:100}
+.header h1{font-size:16px;flex:1}
+.back-btn{background:rgba(255,255,255,.25);border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:bold}
+.container{max-width:480px;margin:14px auto;padding:0 12px}
+.order-info{background:#fff;border-radius:12px;padding:12px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-left:5px solid #e40046;font-size:12px;line-height:1.8}
+.warn-box{display:none;background:#fef2f2;border:2px solid #fca5a5;color:#b91c1c;border-radius:12px;padding:16px;margin-bottom:14px;font-size:13px;font-weight:bold;text-align:center;line-height:1.7}
+.opt-btn{width:100%;padding:14px;border-radius:12px;font-weight:700;margin:6px 0;cursor:pointer;font-size:14px;border:1.5px solid;display:flex;align-items:center;gap:10px;text-align:left}
+.opt-btn .ico{font-size:20px}.opt-btn .txt{flex:1}.opt-btn .arr{font-size:16px;color:#999}
+.opt-return{background:#fff7ed;color:#c2410c;border-color:#fdba74}
+.opt-refund{background:#fefce8;color:#a16207;border-color:#fde047}
+.opt-exchange{background:#f0fdf4;color:#15803d;border-color:#86efac}
+.opt-question{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}
+.opt-tracking{background:#e0f2fe;color:#0284c7;border-color:#7dd3fc}
+.opt-feedback{background:#faf5ff;color:#7c3aed;border-color:#c4b5fd}
+.star-box{display:none;background:#fff;border-radius:12px;padding:14px;margin:6px 0;border:2px solid #c4b5fd;text-align:center}
+.star-btn{font-size:34px;background:none;border:none;cursor:pointer;padding:4px;filter:grayscale(1);opacity:.5}
+.star-btn.lit{filter:none;opacity:1}
+.note{text-align:center;font-size:11px;color:#888;margin-top:12px;line-height:1.6}
+.msg-box{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border:2px solid #e40046}
+.msg-input{width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;min-height:70px;margin-top:6px}
+.opt-btn.locked{display:none!important}
+.opt-btn.selected{border:2.5px solid #10b981;box-shadow:0 0 0 2px #d1fae5}
+.lock-info{display:none;background:#d1fae5;border:1.5px solid #10b981;border-radius:10px;padding:8px;text-align:center;font-weight:bold;color:#065f46;font-size:12px;margin:8px 0}
+.btn-change{background:#fff;border:1.5px solid #e40046;color:#e40046;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:8px}
+.guide-box{display:none;background:#fff3cd;border:1.5px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;font-weight:bold;color:#92400e;font-size:12px;margin-bottom:10px;line-height:1.6}
+.update-box{border-radius:12px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.7}
+.cust-box{background:#eff6ff;border:2px solid #93c5fd}
+.admin-box{background:#fef9c3;border:2.5px solid #f59e0b;text-align:center}
+.ai-btn{position:fixed;bottom:20px;right:15px;z-index:999999;background:#7c3aed;color:#fff;border:none;padding:12px 16px;border-radius:25px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+.ai-box{display:none;position:fixed;bottom:70px;right:15px;z-index:999999;background:#fff;border:2px solid #7c3aed;border-radius:12px;padding:12px;width:280px;max-width:85vw;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.3);line-height:1.6}
+.ai-close{width:100%;background:#eee;border:none;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="header">
+<button class="back-btn" onclick="history.back()">Back</button>
+<h1>Help / Inquiry - SANTRAJET MALL</h1>
+</div>
+<div class="container">
+<div id="warnBox" class="warn-box">⚠️ Ye order SANTRAJET MALL ka nahi hai.<br>Restro ke order yahan nahi dikhenge.</div>
+<div id="mainBox">
+<div class="order-info" id="orderInfo">Loading...</div>
+
+<!-- UPDATE: Customer Request + Admin Update dono yahan dikhenge -->
+<div id="custBox" class="update-box cust-box" style="display:none"></div>
+<div id="adminBox" class="update-box admin-box" style="display:none"></div>
+
+<div id="deliveredGuide" class="guide-box">⏳ Order abhi Delivered nahi hua hai.<br>Return / Refund / Exchange / Feedback Delivered ke baad hi khulega.<br>Abhi aap Question / Tracking kar sakte ho.</div>
+
+<button id="btn_Return" class="opt-btn opt-return" onclick="selectReq('Return')"><span class="ico">🔄</span><span class="txt">Return Request</span><span class="arr">›</span></button>
+<button id="btn_Refund" class="opt-btn opt-refund" onclick="selectReq('Refund')"><span class="ico">💰</span><span class="txt">Refund Request</span><span class="arr">›</span></button>
+<button id="btn_Exchange" class="opt-btn opt-exchange" onclick="selectReq('Exchange')"><span class="ico">♻️</span><span class="txt">Exchange Request</span><span class="arr">›</span></button>
+<button id="btn_Question" class="opt-btn opt-question" onclick="selectReq('Question')"><span class="ico">❓</span><span class="txt">I Have a Question</span><span class="arr">›</span></button>
+<button id="btn_Tracking" class="opt-btn opt-tracking" onclick="selectReq('Tracking')"><span class="ico">📦</span><span class="txt">Tracking Inquiry</span><span class="arr">›</span></button>
+<button id="btn_Feedback" class="opt-btn opt-feedback" onclick="toggleStars()"><span class="ico">⭐</span><span class="txt">Feedback - Rating Do</span><span class="arr">›</span></button>
+
+<div id="lockInfo" class="lock-info">✅ Aapne chuna: <span id="lockType"></span><button class="btn-change" onclick="changeSelection()">✏️ Change karo</button></div>
+
+<div id="msgBox" class="msg-box" style="display:none">
+<div style="font-weight:bold;color:#e40046" id="msgTitle">💰 Refund Request</div>
+<textarea id="inquiryMsg" class="msg-input" placeholder="Yahan likho - jaise: Size chhota hai, Refund chahiye..."></textarea>
+<button onclick="sendReqFinal()" style="width:100%;padding:12px;background:#10b981;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px;cursor:pointer">✅ Send Request - Admin ko jayega</button>
+<button onclick="sendReqWAOnly()" style="width:100%;padding:10px;background:#25D366;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:6px;cursor:pointer">📲 send message on whatsapp 8769171078</button>
+<div style="font-size:11px;color:#666;text-align:center;margin-top:6px">Thanks Santrajet Mall</div>
+</div>
+
+<div id="starBox" class="star-box">
+<div style="font-weight:bold;color:#7c3aed;margin-bottom:8px">Apna rating select karo:</div>
+<div>
+<button class="star-btn" id="st1" onclick="sendStar(1)">⭐</button>
+<button class="star-btn" id="st2" onclick="sendStar(2)">⭐</button>
+<button class="star-btn" id="st3" onclick="sendStar(3)">⭐</button>
+<button class="star-btn" id="st4" onclick="sendStar(4)">⭐</button>
+<button class="star-btn" id="st5" onclick="sendStar(5)">⭐</button>
+</div>
+<div style="font-size:11px;color:#888;margin-top:6px">message sent on whatsapp- 8769171078</div>
+</div>
+<div class="note">Pehle option dabao → Message likho → Send dabao<br>send message on whatsapp</div>
+<div id="savedBox" style="display:none;background:#d1fae5;border:2px solid #10b981;border-radius:12px;padding:12px;text-align:center;font-weight:bold;color:#065f46;margin-top:10px">✅ Request Saved - Admin dekh lega</div>
+</div>
+</div>
+
+<button class="ai-btn" onclick="toggleAiHelp()">🤖 AI Help Chat</button>
+<div id="aiHelpBox" class="ai-box">
+<div style="font-weight:bold;color:#7c3aed">🤖 AI Help - Guide</div>
+<div id="aiHelpMsg" style="margin-top:8px">Loading...</div>
+<div style="margin-top:8px"><b>Guide:</b><br>1. Pehle option dabao<br>2. Message likho<br>3. Send dabao<br>send message on whatsapp</div>
+<button class="ai-close" onclick="toggleAiHelp()">❌ Band Karo</button>
+</div>
+
+<script>
+var q=new URLSearchParams(location.search);
+var orderId=q.get('orderId')||q.get('id')||'';
+var isNonSantrajetOrder=orderId && !/^(SM|santra|santrajet)/i.test(orderId);
+var selectedType='',mobile='',name='',isLocked=false,isSent=false;
+var orderStatus='Pending',isDelivered=false,adminType='',custType='';
+try{mobile=localStorage.getItem('santra_mobile')||localStorage.getItem('customer_mobile')||'';}catch(e){}
+try{name=localStorage.getItem('popup_name')||localStorage.getItem('customer_name')||'';}catch(e){}
+
+function getDB(){try{if(window.db&&window.db.collection)return window.db;if(!firebase.apps.length){var c=window.firebaseConfig||window.SANTRA_CONFIG||{apiKey:"AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA",authDomain:"santramarketshoppingmall.firebaseapp.com",projectId:"santramarketshoppingmall"};firebase.initializeApp(c);}return firebase.firestore();}catch(e){return firebase.firestore();}}
+var db=getDB();
+window.db=db;
+
+function typeNikalo(s){s=String(s||'').toLowerCase();
+ if(s.indexOf('refund')>-1)return 'Refund';
+ if(s.indexOf('return')>-1)return 'Return';
+ if(s.indexOf('exchange')>-1)return 'Exchange';
+ if(s.indexOf('feedback')>-1)return 'Feedback';
+ return '';}
+function nowStr(){return new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});}
+
+if(isNonSantrajetOrder){
+ document.getElementById('warnBox').style.display='block';
+ document.getElementById('mainBox').style.display='none';
+}else{
+ document.getElementById('orderInfo').innerHTML='📦 <b>Order ID:</b> '+(orderId||'-')+'<br>👤 <b>Name:</b> <span id="nameText">'+(name||'Customer')+'</span><br>📱 <b>Mobile:</b> <span id="mobileText">'+(mobile||'-')+'</span><br>📍 <b>Status:</b> <span id="statusText">Loading...</span>';
+}
+
+function applyDeliveredRule(){
+ ['Return','Refund','Exchange','Feedback'].forEach(function(t){
+  var b=document.getElementById('btn_'+t); if(!b)return;
+  if(isSent && t!=='Feedback'){b.style.display='none';return;}
+  b.style.display=isDelivered?'':'none';
+ });
+ document.getElementById('deliveredGuide').style.display=isDelivered?'none':'block';
+ var st=document.getElementById('statusText'); if(st)st.innerText=orderStatus;
+ updateAiHelpMsg();
+}
+
+/* ===== UPDATE: Firebase se Customer + Admin dono padho ===== */
+function loadOrder(){
+ if(!orderId||isNonSantrajetOrder)return;
+ db.collection('orders').doc(orderId).onSnapshot(function(doc){
+  if(!doc.exists)return;
+  var d=doc.data()||{};
+
+  if(d.customerName||d.name){name=d.customerName||d.name;var n=document.getElementById('nameText');if(n)n.innerText=name;}
+  if(d.mobile||d.customerMobile){mobile=d.mobile||d.customerMobile;var m=document.getElementById('mobileText');if(m)m.innerText=mobile;}
+
+  custType=typeNikalo(d.customerRequest||d.inquiryType||d.requestType||'');
+  var custMsg=d.customerRequestMessage||d.inquiryMsg||d.requestMessage||'';
+  var custTime=d.customerRequestTime||d.inquiryTime||d.requestTime||'';
+
+  adminType=typeNikalo(d.rreStatus||d.rreType||'');
+  if(!adminType && custType && typeNikalo(d.mainStatus||d.status)===custType) adminType=custType;
+  var adminMsg=d.rreMessage||d.adminMessage||'';
+  if(adminMsg===custMsg)adminMsg='';
+  var adminTime=d.rreTime||d.lastStatusTime||'';
+
+  /* Delivered pakka kab: deliveredDate, history, status, ya Refund/Return/Exchange hai to Delivered ho chuka */
+  var hist=Array.isArray(d.statusHistory)?d.statusHistory:[];
+  var histText=hist.map(function(h){return String(h.status||h.kya||h.detail||'');}).join(' | ').toLowerCase();
+  var sab=[d.mainStatus,d.trackingStatus,d.currentTrackingStatus,d.status,d.orderStatus].join(' | ').toLowerCase();
+  isDelivered=!!d.deliveredDate||histText.indexOf('delivered')>-1||
+    (sab.indexOf('delivered')>-1&&sab.indexOf('out')===-1)||!!adminType||!!custType;
+
+  orderStatus=adminType?('Delivered ➜ '+adminType):
+              isDelivered?'Delivered':
+              (d.mainStatus||d.trackingStatus||d.status||'Pending');
+  if(/otp/i.test(orderStatus))orderStatus='Order Confirmed';
+
+  /* Customer Request box */
+  var cb=document.getElementById('custBox');
+  if(custType){
+   isSent=true;selectedType=custType;
+   cb.style.display='block';
+   cb.innerHTML='🙋 <b>Customer Request: '+custType+' Request Saved</b>'
+     +(custMsg?'<br>✍️ '+custMsg:'')
+     +(custTime?'<br><span style="font-size:11px;color:#666">🕐 '+custTime+'</span>':'');
+  }else cb.style.display='none';
+
+  /* Admin Update box */
+  var ab=document.getElementById('adminBox');
+  if(adminType){
+   var amt=parseFloat(d.grandTotal||d.total||d.totalAmount||0);
+   var guide=adminType==='Refund'?'💰 Refund ₹'+amt+' - 7 din me paise wapas milenge':
+             adminType==='Return'?'🔄 Return ₹'+amt+' - Product wapas liya jayega':
+             adminType==='Exchange'?'♻️ Exchange ₹'+amt+' - Dusra product bheja jayega':
+             '⭐ Feedback ke liye dhanyavaad';
+   ab.style.display='block';
+   ab.innerHTML='<div style="font-weight:bold;color:#065f46">🏠✅ Delivered</div><div>⬇️</div>'
+     +'<div style="font-size:18px;font-weight:800;color:#92400e">✅ Admin Update: After Delivered '+adminType+' Confirm</div>'
+     +'<div style="font-weight:bold">'+guide+'</div>'
+     +(adminMsg?'<div>✍️ '+adminMsg+'</div>':'')
+     +(adminTime?'<div style="font-size:11px;color:#666">🕐 Update: '+adminTime+'</div>':'');
+  }else ab.style.display='none';
+
+  applyDeliveredRule();
+ },function(){});
+}
+loadOrder();
+
+function updateAiHelpMsg(){
+ var el=document.getElementById('aiHelpMsg');if(!el)return;
+ el.innerHTML=isDelivered
+  ?'Aapka Order <b>Delivered</b> ho gaya hai. ✅<br>Ab aap <b>Return / Refund / Exchange / Feedback</b> kar sakte ho.'
+  :'Aapka Order abhi <b>'+orderStatus+'</b> hai.<br>Abhi aap <b>Question / Tracking</b> kar sakte ho.';
+}
+function toggleAiHelp(){
+ var box=document.getElementById('aiHelpBox');
+ box.style.display=box.style.display==='block'?'none':'block';
+ if(box.style.display==='block')updateAiHelpMsg();
+}
+
+function selectReq(type){
+ if(isNonSantrajetOrder)return;
+ if(['Return','Refund','Exchange'].indexOf(type)>-1){
+  if(!isDelivered){alert('⚠️ Order abhi '+orderStatus+' hai.\nDelivered ke baad hi hoga.');return;}
+  if(isSent){alert('✅ Aapki '+custType+' Request already bhej di gayi hai.');return;}
+  if(isLocked&&type!==selectedType){alert('⚠️ Aapne pehle hi '+selectedType+' chuna hai.\n✏️ Change karo dabao.');return;}
+ }
+ selectedType=type;
+ if(['Return','Refund','Exchange'].indexOf(type)>-1){
+  isLocked=true;
+  ['Return','Refund','Exchange'].forEach(function(t){
+   var b=document.getElementById('btn_'+t);
+   if(t===type){b.style.display='';b.classList.remove('locked');b.classList.add('selected');}
+   else{b.classList.add('locked');b.style.display='none';}
+  });
+ }
+ document.getElementById('lockInfo').style.display='block';
+ document.getElementById('lockType').innerText=type;
+ document.getElementById('msgBox').style.display='block';
+ document.getElementById('msgTitle').innerHTML=(type==='Refund'?'💰 ':type==='Return'?'🔄 ':type==='Exchange'?'♻️':'❓ ')+type+' Request';
+ document.getElementById('inquiryMsg').focus();
+ document.getElementById('msgBox').scrollIntoView({behavior:'smooth'});
+}
+function changeSelection(){
+ if(isSent){alert('✅ Request already bhej di gayi, ab change nahi hoga.');return;}
+ isLocked=false;selectedType='';
+ ['Return','Refund','Exchange','Question','Tracking','Feedback'].forEach(function(t){
+  var b=document.getElementById('btn_'+t);
+  if(b){b.classList.remove('locked');b.classList.remove('selected');}
+ });
+ document.getElementById('lockInfo').style.display='none';
+ document.getElementById('msgBox').style.display='none';
+ document.getElementById('inquiryMsg').value='';
+ applyDeliveredRule();
+}
+
+async function saveDonoNaam(type,msg,timeStr){
+ /* Admin file aur Customer file dono naam se save, taaki sab jagah dikhe */
+ var data={
+  orderId:orderId,
+  inquiryType:type,inquiryMsg:msg,inquiryTime:timeStr,
+  inquiryBy:name||'Customer',inquiryMobile:mobile||'',
+  inquiryStatus:'Pending - Customer ne manga hai',
+  customerRequest:type,requestType:type,customerRRE:type,
+  customerRequestMessage:msg,requestMessage:msg,
+  customerRequestTime:timeStr,requestTime:timeStr,
+  customerUpdateBy:name||'Customer',customerUpdateMobile:mobile||'',
+  statusUpdateTime:timeStr,lastUpdate:timeStr,presentTag:true,
+  statusHistory:firebase.firestore.FieldValue.arrayUnion({
+   status:type,kya:type,kab:timeStr,time:Date.now(),by:'Customer',
+   kisne:name||'Customer',kahanSe:'Customer inquiry.html',
+   detail:type+(msg?' | '+msg:'')})
+ };
+ if(type==='Feedback'){data.feedback=msg;data.customerFeedback=msg;data.feedbackTime=timeStr;}
+ ['orders','santra_orders','santrajet_orders'].forEach(function(c){
+  db.collection(c).doc(orderId).set(data,{merge:true}).catch(function(){});
+ });
+ if(mobile)db.collection('customers').doc(mobile).collection('orders').doc(orderId).set(data,{merge:true}).catch(function(){});
+ try{await db.collection('notifications').add({title:'New '+type+' Request',message:name+' - '+orderId+' - '+type+' - '+msg,orderId:orderId,type:type,customerName:name,mobile:mobile,time:timeStr,createdAt:Date.now(),seen:false,forAdmin:true});}catch(e){}
+}
+
+async function sendReqFinal(){
+ if(!selectedType){alert('Pehle option dabao');return;}
+ var msg=document.getElementById('inquiryMsg').value.trim();
+ if(!msg){alert('Message likho');return;}
+ var timeStr=nowStr(),sentType=selectedType;
+ await saveDonoNaam(sentType,msg,timeStr);
+ isSent=true;custType=sentType;
+ document.getElementById('lockInfo').style.display='none';
+ document.getElementById('msgBox').style.display='none';
+ document.getElementById('savedBox').style.display='block';
+ document.getElementById('savedBox').innerHTML='✅ '+sentType+' Request Saved - Admin dekh lega<br><span style="font-size:11px;font-weight:normal">'+msg+'</span><br><span style="font-size:11px">⏰ Update: '+timeStr+'</span>';
+ applyDeliveredRule();
+ alert('✅ Request Saved - Admin ko dikh jayega\n⏰ '+timeStr);
+ location.href='https://wa.me/918769171078?text='+encodeURIComponent('*SANTRAJET MALL - '+sentType.toUpperCase()+' REQUEST*\n\nOrder ID: '+orderId+'\nName: '+name+'\nMobile: '+mobile+'\n\nType: '+sentType+'\nMessage: '+msg+'\n\n⏰ Update: '+timeStr);
+}
+function sendReqWAOnly(){
+ if(!selectedType)return;
+ var msg=document.getElementById('inquiryMsg').value.trim()||('Mujhe '+selectedType+' chahiye');
+ location.href='https://wa.me/918769171078?text='+encodeURIComponent('*SANTRAJET MALL - '+selectedType.toUpperCase()+' REQUEST*\n\nOrder ID: '+orderId+'\nName: '+name+'\nMobile: '+mobile+'\n\nMessage: '+msg);
+}
+function toggleStars(){
+ if(!isDelivered){alert('⚠️ Feedback Delivered ke baad hi de sakte ho.');return;}
+ var el=document.getElementById('starBox');
+ el.style.display=el.style.display==='block'?'none':'block';
+}
+async function sendStar(n){
+ for(var i=1;i<=5;i++)document.getElementById('st'+i).className='star-btn'+(i<=n?' lit':'');
+ await saveDonoNaam('Feedback',n+'/5 Rating',nowStr());
+ try{await db.collection('orders').doc(orderId).set({rating:n,feedbackMsg:n+'/5'}, {merge:true});}catch(e){}
+ location.href='https://wa.me/918769171078?text='+encodeURIComponent('*SANTRAJET MALL - FEEDBACK*\n\nOrder ID: '+orderId+'\nName: '+name+'\nMobile: '+mobile+'\n\nRating: '+n+'/5');
+}
+console.log('✅ INQUIRY OLD CODE WITH UPDATE - Customer + Admin dono dikhega');
+</script>
+<script src="customer-name-fix.js"></script>
+</body>
+</html>
